@@ -28,6 +28,7 @@ As diretivas de região (`#tunel`, `#toca`, `#vaparatunel`) estão formalizadas 
 | Delimitadores | {q₀, q_f, q_d} | {(, ), {, }, [, ], ;, ,, .} | {q_f} |
 | Palavra de diretiva (M_DIR) | {q₀, q₁, q₂, q_d} | {#} ∪ L ∪ {_} | {q₂} |
 | Nome de região (M_NOME) | {p₀, p₁, q_d} | L ∪ D ∪ {_, espaço, tab} | {p₁} |
+| Comentário de linha (M_COM) | {q₀, q₁, q₂, q_d} | todo caractere, com `/` e `\n` separados | {q₂} |
 
 O estado inicial é sempre q₀.
 
@@ -137,7 +138,7 @@ se lexema ∈ K → KEYWORD
 senão         → IDENTIFIER
 ```
 
-## 4. Operadores, delimitadores e diretivas de região (T05)
+## 4. Operadores, delimitadores, diretivas de região e comentários (T05)
 
 ### 4.1 Atribuição e relacionais
 
@@ -257,6 +258,37 @@ Se o nome ficar vazio (p₀ não é final), é erro: `'#tunel' sem nome`.
 - **Nome de região pode começar por dígito** (`#tunel 1abc`), ao contrário do IDENTIFIER da seção 3.1.
 - **Resto da linha é descartado sem análise:** `#toca guinchar(1);` ignora o `guinchar`, e `#tunel a @@` não gera erro.
 
+### 4.6 Comentários de linha
+
+O comentário começa em `//` e vai até o fim da linha. Ele é **descartado**: não gera token, não gera erro e não consome o `\n`.
+
+**M_COM.** Σ = todo caractere, agrupado em três classes: `/`, `\n` e outro. F = {q₂}.
+
+| Estado | `/` | `\n` | outro | Significado |
+|---|---|---|---|---|
+| → q₀ | q₁ | q_d | q_d | Nada lido |
+| q₁ | q₂ | q_d | q_d | Um `/` lido |
+| * q₂ | q₂ | q_d | q₂ | Dentro do comentário |
+| q_d | q_d | q_d | q_d | Não é comentário, ou a linha acabou |
+
+**Prioridade sobre `/`.** O operador `/` (seção 4.2) e o comentário começam igual. Como `//` é um casamento mais longo, o Scanner o testa antes do operador. Isso é o maximal munch: `a / b` é operador, `a // b` é comentário e `a / / b` são dois operadores.
+
+**Onde vale.** Só no início de um token. Dentro de uma string, `//` é texto, porque a string é lida primeiro. Depois de uma diretiva, o resto da linha já é descartado (seção 4.5). O símbolo `#` não inicia comentário.
+
+**Simulações:**
+
+| Entrada | Percurso | Resultado |
+|---|---|---|
+| `// oi` | q₀ -/→ q₁ -/→ q₂ -espaço→ q₂ … até o fim da linha | comentário, sem token |
+| `///` | q₀ -/→ q₁ -/→ q₂ -/→ q₂ | comentário, sem token |
+| `a / b` | q₀ -/→ q₁ -espaço→ q_d (nenhum estado final): o `/` é operador | IDENTIFIER, ARITHMETIC, IDENTIFIER |
+| `a / / b` | cada `/` isolado vira operador | IDENTIFIER, dois ARITHMETIC, IDENTIFIER |
+| `1//2` | INTEGER `1`; depois q₀ -/→ q₁ -/→ q₂ -2→ q₂ | INTEGER `1`, comentário descartado |
+| `x = 4 // 2;` | o comentário começa no `//` e vai até o fim da linha | `x = 4`; o `;` foi descartado junto |
+| `"a // b"` | a string é lida antes | STRING |
+
+Cuidado com `x = 4 // 2;`: o comentário engole o `;`. Como a divisão inteira não existe, não há outro uso de `//`.
+
 ## 5. Minimização (T06)
 
 ### 5.1 Método
@@ -337,6 +369,16 @@ Os 6 pares ficam marcados e não há fusão.
 
 **M_NOME: mínimo (3 estados).** Alcançáveis: p₀ (ε), p₁ (`a`), q_d (`a espaço`). Rodada 0: (p₀,p₁) e (p₁,q_d). Rodada 1: (p₀,q_d), pois com L vai a (p₁,q_d).
 
+**M_COM: mínimo (4 estados).** Alcançáveis: q₀ (ε), q₁ (`/`), q₂ (`//`), q_d (`a`). Único final: q₂.
+
+| Rodada | Pares marcados | Motivo |
+|---|---|---|
+| 0 | (q₂,q₀) (q₂,q₁) (q₂,q_d) | final × não final |
+| 1 | (q₁,q_d) (q₀,q₁) | com `/` vão a (q₂,q_d) e (q₁,q₂) |
+| 2 | (q₀,q_d) | com `/` vai a (q₁,q_d) |
+
+Os 6 pares ficam marcados e não há fusão.
+
 **IDENTIFIER, aritméticos e delimitadores: mínimos com 3 estados.** Todos têm a mesma estrutura de pares:
 
 | AFD | Alcança q₀, q₁ (ou q_f), q_d por | Rodada 0 | Rodada 1 |
@@ -358,6 +400,7 @@ Os 6 pares ficam marcados e não há fusão.
 | Delimitadores | 3 | 3 | Já mínimo |
 | Palavra de diretiva (M_DIR) | 4 | 4 | Já mínimo |
 | Nome de região (M_NOME) | 3 | 3 | Já mínimo |
+| Comentário de linha (M_COM) | 4 | 4 | Já mínimo |
 
 Palavras reservadas não têm AFD próprio: o scanner lê o identificador completo e consulta o conjunto K (24 palavras, seção 3.5).
 

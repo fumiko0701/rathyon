@@ -63,6 +63,14 @@ DIR_TOCA  = #toca  RESTO
 
 Condição: a palavra depois do `#` é a maior sequência de `(letra | _)`, e ela deve ser exatamente `tunel`, `vaparatunel` ou `toca`. Por isso `#tocaX` é erro e `#toca1` é aceito. AFDs e simulações em [AUTOMATA.md](AUTOMATA.md#45-diretivas-de-região); decisões D03 e D04 em [SPECIFICATIONS.md](SPECIFICATIONS.md).
 
+**Comentário de linha.** Não gera token: o Scanner o descarta. Com `RESTO = (qualquer caractere exceto \n)*`:
+
+```
+COMENTARIO = // RESTO
+```
+
+Condições: o `//` só inicia comentário fora de string, e o `\n` não faz parte do comentário. Como `//` é um casamento mais longo que `/`, ele tem prioridade sobre ARITHMETIC (`/` sozinho). AFD e simulações em [AUTOMATA.md](AUTOMATA.md#46-comentários-de-linha);
+
 Na tabela de categorias da especificação, ARITHMETIC corresponde a ARITHMETIC_OPERATOR e RELATIONAL corresponde a RELATIONAL_OPERATOR. As expressões acima preservam os nomes utilizados na seção original.
 
 ## 4. Descrição dos padrões
@@ -208,8 +216,12 @@ Os resultados abaixo seguem as regras da especificação original.
 | `cheio` | KEYWORD |
 | `vasculhar` | KEYWORD |
 | `dentro1` | IDENTIFIER (a palavra inteira não pertence a K) |
+| `// oi` | Nenhum token (comentário descartado) |
+| `x = 4 // 2;` | IDENTIFIER, ASSIGNMENT, INTEGER `4`; o comentário descarta `// 2;` |
+| `a / b` | IDENTIFIER, ARITHMETIC_OPERATOR, IDENTIFIER |
+| `a / / b` | IDENTIFIER, dois ARITHMETIC_OPERATOR e IDENTIFIER |
 
-Espaço, tabulação e quebra de linha são ignorados e funcionam como separadores. Não há comentários na especificação atual.
+Espaço, tabulação e quebra de linha são ignorados e funcionam como separadores. Comentários de linha iniciados por `//` são descartados (seção 3).
 
 ## 8. Critérios de conclusão da T02
 

@@ -98,6 +98,7 @@ Confirmadas no PDF, mas ainda **PROPOSTAS** para aprovação do grupo:
 8. **Posição:** ignorar separadores na saída, mas registrar linha e coluna de tokens e erros.
 9. **Erros:** caracteres fora de `Σ`, como `@`, `!` isolado e diretivas desconhecidas ou sem nome geram erro. A leitura continua depois deles.
 10. **Strings:** começam e terminam em aspas duplas, na mesma linha. Quebra de linha antes do fechamento gera erro de string sem fechamento. Escape inválido, escape `\u` incompleto e caractere de controle (como tabulação) dentro da string geram erro; cada erro consome o lexema inteiro, até o fechamento ou o fim da linha.
+11. **Comentários:** `//` inicia um comentário de linha, que vai até o fim da linha (o `\n` não faz parte dele). O comentário é descartado: não gera token nem erro. Dentro de string, `//` é texto comum. `/` sozinho continua sendo operador, e `a / / b` (com espaço) são dois operadores. `#` não inicia comentário, pois está reservado às diretivas de região. Não há comentário de bloco.
 
 As regras numéricas abaixo estão **PENDENTES** de confirmação:
 
@@ -110,10 +111,14 @@ As regras numéricas abaixo estão **PENDENTES** de confirmação:
 | `5.abc` | `INTEGER("5")`, `DELIMITER(".")` e `IDENTIFIER("abc")`, sem erro |
 | `math.sqrt` | `IDENTIFIER("math")`, `DELIMITER(".")` e `IDENTIFIER("sqrt")` |
 | `x.5` | `IDENTIFIER("x")`, erro no ponto e `INTEGER("5")` |
+| `// oi` | nenhum token (comentário descartado) |
+| `x = 4 // 2;` | `IDENTIFIER`, `ASSIGNMENT`, `INTEGER("4")`; o comentário descarta `// 2;`, inclusive o `;` |
+| `a / b` | `IDENTIFIER`, `ARITHMETIC_OPERATOR`, `IDENTIFIER` |
+| `a / / b` | `IDENTIFIER`, dois `ARITHMETIC_OPERATOR` e `IDENTIFIER` |
 
 O erro único de `123abc` é uma regra especial: apenas reconhecer os tokens válidos pelo maior casamento não basta para produzir esse resultado.
 
-Comentários seguem fora da especificação atual. Strings entre aspas duplas são reconhecidas; os escapes aceitos são `\\`, `\"`, `\/`, `\b`, `\f`, `\n`, `\r`, `\t` e `\u` seguido de quatro dígitos hexadecimais.
+Strings entre aspas duplas são reconhecidas; os escapes aceitos são `\\`, `\"`, `\/`, `\b`, `\f`, `\n`, `\r`, `\t` e `\u` seguido de quatro dígitos hexadecimais.
 
 ## 6. Tipos, funções e estruturas de controle
 
