@@ -1,0 +1,9 @@
+LICENSE
+
+Este projeto foi desenvolvido para fins acadêmicos, como parte da disciplina de Linguagens Formais e Autômatos, envolvendo a criação de uma mini linguagem de programação orientada a eventos e do RATHYON.
+
+O software possui finalidade exclusivamente educacional e experimental. Não realiza atividades maliciosas, não danifica arquivos, não compromete o sistema e não tem a intenção de causar qualquer prejuízo ao usuário.
+
+Seu funcionamento limita-se às funcionalidades propostas para o projeto.
+
+Use por sua própria conta e risco.
