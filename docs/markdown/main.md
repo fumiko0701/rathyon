@@ -38,35 +38,45 @@ Na execução de arquivos `.ra`, o programa usa Scanner, Parser e Executor. O co
 
 ## 2. Objetivos
 
-Desenvolver e documentar a especificação de um analisador léxico (Scanner) para uma linguagem de programação temática, usando conceitos de linguagens formais, expressões regulares e autômatos finitos determinísticos, com a finalidade de reconhecer e classificar os elementos léxicos presentes no código-fonte.
+Desenvolver e documentar a especificação de um analisador léxico (Scanner) para uma linguagem de programação temática, utilizando linguagens formais, expressões regulares e autômatos finitos determinísticos para reconhecer e classificar os elementos léxicos.
 
 ### 2.1 Objetivo geral
 
-- Definir o alfabeto e as categorias de tokens da linguagem.
-- Estabelecer expressões regulares para representar padrões léxicos.
-- Modelar autômatos finitos determinísticos para reconhecer identificadores, números e operadores.
-- Descrever a identificação e a classificação dos lexemas.
-- Aplicar a estratégia de maior casamento (*maximal munch*) durante o reconhecimento dos tokens.
-- Especificar mecanismos para identificar e tratar erros léxicos.
+- Definir o alfabeto e as categorias de tokens da linguagem;
+- Estabelecer expressões regulares para representar os padrões léxicos;
+- Modelar autômatos finitos determinísticos para o reconhecimento de identificadores, números e operadores;
+- Descrever o processo de identificação e classificação dos lexemas;
+- Aplicar a estratégia de maior casamento (*maximal munch*) durante o reconhecimento dos tokens;
+- Especificar mecanismos para identificação e tratamento de erros léxicos;
 - Documentar as simulações da proposta de Scanner.
 
 ### 2.2 Objetivos específicos
 
-- Definir as categorias de tokens da linguagem.
-- Representar seus padrões com expressões regulares e autômatos.
+- Definir as categorias de tokens da linguagem;
+- Representar os padrões com expressões regulares e autômatos;
 - Descrever o tratamento de erros léxicos.
 
 ## 3. Fundamentação teórica
 
 ### 3.1 Compiladores e análise léxica
 
-Um compilador traduz um código escrito em uma linguagem de programação para outra representação, geralmente linguagem de máquina ou uma forma intermediária. Esse processo é dividido em etapas que analisam diferentes aspectos do código-fonte.
+Um compilador é um programa responsável por traduzir um código escrito em uma linguagem de programação para outra representação, geralmente uma linguagem de máquina ou uma forma intermediária. Esse processo é dividido em etapas, que analisam diferentes aspectos do código-fonte.
 
-A análise léxica é uma das primeiras etapas. Ela percorre o código-fonte, identifica sequências de caracteres que formam unidades significativas e as classifica em categorias chamadas tokens. O componente que realiza essa atividade é chamado analisador léxico ou Scanner. Além de reconhecer elementos válidos, ele pode identificar caracteres inválidos e informar erros léxicos.
+A análise léxica é uma das primeiras etapas desse processo. Sua responsabilidade é percorrer o código-fonte, identificar sequências de caracteres que formam unidades significativas e classificá-las em categorias denominadas tokens.
+
+O componente responsável por essa atividade é chamado de analisador léxico ou Scanner. Além de reconhecer os elementos válidos da linguagem, ele também pode identificar caracteres inválidos e informar a ocorrência de erros léxicos.
 
 ### 3.2 Tokens e lexemas
 
-Token é a classificação atribuída a uma unidade reconhecida durante a análise léxica. Lexema é a sequência de caracteres do código-fonte que representa esse token. Na proposta, a instrução abaixo seria dividida nos lexemas `roer`, `queijo`, `=`, `18` e `;`, cada um associado à sua categoria léxica.
+Token é a classificação atribuída a uma unidade reconhecida durante a análise léxica. Já o lexema corresponde à sequência de caracteres presentes no código-fonte que representa determinado token.
+
+Por exemplo, considerando a instrução:
+
+```text
+roer queijo = 18;
+```
+
+Na proposta, a instrução acima seria dividida nos lexemas `roer`, `queijo`, `=`, `18` e `;`, cada um associado à sua categoria léxica.
 
 ```text
 roer queijo = 18;
@@ -74,11 +84,13 @@ roer queijo = 18;
 
 ### 3.3 Expressões regulares
 
-Expressões regulares descrevem padrões de cadeias de caracteres e permitem definir sequências pertencentes a determinadas linguagens regulares. No Scanner, são usadas para especificar padrões de reconhecimento de tokens, como identificadores, números inteiros, números decimais e operadores.
+Expressões regulares são representações formais utilizadas para descrever padrões de cadeias de caracteres. Elas permitem definir quais sequências pertencem a determinadas linguagens regulares.
+
+No desenvolvimento do Scanner, as expressões regulares são utilizadas para especificar os padrões de reconhecimento dos tokens, como identificadores, números inteiros, números decimais e operadores.
 
 ### 3.4 Autômatos finitos
 
-Autômatos finitos são modelos matemáticos usados para reconhecer linguagens regulares. Um autômato finito determinístico é definido por um conjunto de estados, um alfabeto, uma função de transição, um estado inicial e um conjunto de estados finais.
+Autômatos finitos são modelos matemáticos utilizados para reconhecer linguagens regulares. Um autômato finito determinístico é definido por um conjunto de estados, um alfabeto, uma função de transição, um estado inicial e um conjunto de estados finais.
 
 ## 4. Metodologia
 
@@ -88,7 +100,11 @@ Foram reunidas as palavras e os símbolos previstos para a linguagem. Depois, fo
 
 ### 5.1 Especificação da linguagem e categorias de tokens
 
-A proposta considera palavras reservadas, identificadores, números inteiros e decimais, strings entre aspas duplas, operadores e delimitadores. Colchetes são delimitadores usados em listas. A lista completa e as decisões ainda pendentes estão em [SPECIFICATIONS.md](SPECIFICATIONS.md).
+A proposta considera palavras reservadas, identificadores, números inteiros e decimais, strings entre aspas duplas, operadores e delimitadores. Colchetes são delimitadores usados em listas.
+
+A linguagem também permite comentários de linha iniciados por `//`. O Scanner ignora todo o conteúdo após esse marcador até o final da linha, sem consumir a quebra de linha, que continua sendo processada normalmente como separador.
+
+A lista completa e as decisões ainda pendentes estão em [SPECIFICATIONS.md](SPECIFICATIONS.md).
 
 ### 5.2 Modelagem matemática e expressões regulares
 
@@ -96,13 +112,45 @@ Os padrões e as tabelas dos autômatos estão descritos em [REGULAR_EXPRESSIONS
 
 ### 5.3 Implementação e funcionamento do Scanner
 
-O Scanner implementado em `src/lexer.py` reconhece tokens e registra suas posições no código. Strings são reconhecidas por uma regra própria, com aspas duplas e escapes definidos na especificação. Ele também reconhece as diretivas `#tunel`, `#toca` e `#vaparatunel` por uma regra específica. O Parser, em `src/parser.py`, usa esses tokens para montar a árvore do programa. O Executor, em `src/executor.py`, percorre essa árvore e executa as instruções.
+O Scanner implementado em `src/lexer.py` reconhece tokens e registra suas posições no código. Strings são reconhecidas por uma regra própria, com aspas duplas e escapes definidos na especificação.
 
-### 5.4 Tratamento de erros léxicos
+Os comentários de linha iniciados por `//` são ignorados durante a leitura, sem gerar tokens. A quebra de linha não é consumida pelo mecanismo de reconhecimento dos comentários, permitindo que o Scanner continue processando normalmente os separadores.
+
+O Scanner também reconhece as diretivas `#tunel`, `#toca` e `#vaparatunel` por uma regra específica. Essas diretivas são utilizadas para organizar regiões do programa e realizar saltos entre elas.
+
+O Parser, em `src/parser.py`, utiliza os tokens produzidos pelo Scanner para montar a árvore sintática do programa. O Executor, em `src/executor.py`, percorre essa árvore e executa as instruções.
+
+### 5.4 Refatoração do Scanner e do Executor
+
+Durante a evolução do projeto, foram realizadas refatorações nos módulos do Scanner e do Executor, com o objetivo de reduzir a repetição de código, melhorar a organização interna e otimizar o processamento dos programas.
+
+#### Refatoração do Scanner
+
+No Scanner, foi implementada uma tabela fixa de classes de caracteres, responsável por classificar os símbolos da entrada e facilitar o direcionamento para os reconhecedores correspondentes.
+
+Também foi desenvolvido um reconhecedor genérico, denominado `_simples`, para processar construções de reconhecimento semelhantes, permitindo reutilizar a lógica de identificação de diferentes categorias de tokens.
+
+Além disso, o despacho dos reconhecedores passou a ser realizado com base na classe do caractere atual. Essa abordagem reduziu a repetição de estruturas condicionais e tornou o processo de reconhecimento léxico mais organizado.
+
+#### Refatoração do Executor
+
+No Executor, o despacho dos nós e das expressões da árvore sintática passou a utilizar a função `getattr`, permitindo localizar dinamicamente os métodos responsáveis pelo processamento de cada tipo de construção.
+
+Também foi adotado um mapa de operadores, evitando a criação de funções lambda a cada avaliação de expressão e centralizando a associação entre operadores e suas respectivas operações.
+
+A lógica de gerenciamento de regiões e da diretiva `#vaparatunel` foi unificada, reduzindo a duplicação de código responsável pelo controle dos saltos entre regiões.
+
+Por fim, o gerenciamento de escopos de funções e eventos passou a utilizar um único mecanismo, padronizando o controle do contexto de execução.
+
+Essas modificações contribuíram para simplificar a estrutura interna dos módulos, reduzir a duplicação de código e tornar a implementação mais organizada e eficiente.
+
+### 5.5 Tratamento de erros léxicos
 
 Quando encontra caracteres fora do alfabeto definido, o Scanner registra erros com linha e coluna e continua a leitura. Ao analisar um arquivo, o Parser interrompe a execução se houver erro léxico ou sintático.
 
 ## 6. Diagramas dos autômatos
+
+As tabelas de transição e simulações dos modelos propostos estão em [AUTOMATA.md](AUTOMATA.md).
 
 ### 6.1 AFD de identificadores
 
