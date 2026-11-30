@@ -70,11 +70,11 @@ Para executar os exemplos e testes de `utils`, use-os junto com o código da bra
 
 ### Operadores
 
-- **Arithméticos** `+  -  *  /`
+- **Aritméticos:** `+  -  *  /`
 - **Comparação:** `==  !=  <  >  <=  >=`
 - **Atribuição:** `=`
 - **Strings:** use aspas duplas; escapes como `\n`, `\t`, `\\` e `\"` são aceitos.
-- **Comentários:** a linguagem permite comentários de linha iniciados por `//`. Todo o conteúdo apó esse marcador  é ignorado pelo Scanner até o final da linha, inclusive um `;` que venha depois dele. A quebra de linha continua sendo processada normalmente. O símbolo `#` não inicia comentário, pois está reservado às diretivas de região.
+- **Comentários:** a linguagem permite comentários de linha iniciados por `//`. Todo o conteúdo após esse marcador é ignorado pelo Scanner até o final da linha, inclusive um `;` que venha depois dele. A quebra de linha continua sendo processada normalmente. O símbolo `#` não inicia comentário, pois está reservado às diretivas de região.
 
 ### Regiões
 
@@ -120,7 +120,7 @@ guinchar(idade);
 ```
 
 Salve como **Todos os arquivos**.
-4. Abra a pasta do arquivo no Explorador de Arquivos, digite `powershell` na barra de endereçço e pressione Enter. Execute:
+4. Abra a pasta do arquivo no Explorador de Arquivos, digite `powershell` na barra de endereço e pressione Enter. Execute:
 
 ```powershell
 rathyon meu_programa.ra
@@ -132,10 +132,10 @@ O terminal deve mostrar `18`.
 
 Com Python 3.10 ou superior instalado, crie `meu_programa.ra` na raiz do projeto:
 
-```rathlyon
+```rathyon
 queijo idade = 18;
 guinchar(idade);
-````
+```
 
 Execute o arquivo:
 
@@ -159,8 +159,8 @@ No Windows, o executável será criado em `dist/rathyon.exe`. Para executá-lo d
 Para poder rodar `rathyon arquivo.ra` de qualquer pasta no seu terminal (sem precisar digitar o caminho completo do `.exe`):
 
 1. Copie o caminho completo da pasta `dist` (ex: `C:\Users\SeuUsuario\Documents\rathyon\dist`).
-2. Pesquise no menu Iniciar por **\"Editar as variáveis de ambiente do sistema\"*.
-3. Clique em **Variáveis de Ambiente** —# encontre a variável **Path** e clique em **Editar**.
+2. Pesquise no menu Iniciar por **"Editar as variáveis de ambiente do sistema"**.
+3. Clique em **Variáveis de Ambiente** → encontre a variável **Path** e clique em **Editar**.
 4. Clique em **Novo**, cole o caminho copiado e dê **OK** em tudo.
 
 > **Importante:** feche e abra um novo terminal para que as alterações tenham efeito.
