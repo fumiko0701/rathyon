@@ -19,6 +19,15 @@
 
 ---
 
+## Conteúdo das branches
+
+A branch `main` contém o interpretador. Os materiais auxiliares ficam em branches separadas e não aparecem ao clonar apenas a `main`:
+
+- [Documentação](https://github.com/fumiko0701/rathyon/tree/docs/docs), na branch `docs`.
+- [Exemplos, testes, instalador e extensão do VS Code](https://github.com/fumiko0701/rathyon/blob/utils/README.md), na branch `utils`.
+
+Para executar os exemplos e testes de `utils`, use-os junto com o código da branch `main`, seguindo as instruções no README de `utils`.
+
 <p align="center">
   <a href="https://github.com/fumiko0701/rathyon/releases/latest">
     <img src="https://img.shields.io/github/downloads/fumiko0701/rathyon/total?style=for-the-badge&labelColor=2c3e50&color=F29F05&logo=github&logoColor=white&label=Total%20Downloads" alt="Total Downloads">
@@ -45,6 +54,9 @@
 | `roer`      | `while`     | Laço de repetição       |
 | `escapar`   | `break`     | Sai do laço             |
 | `guinchar`  | `print`     | Imprime na saída        |
+| `ouvir`     | `on`        | Declara uma rotina que responde a um evento |
+| `sinalizar` | `emit`      | Dispara um evento       |
+| `voltar`    | `return`    | Retorna da função       |
 | `cheio`     | `true`      | Booleano verdadeiro     |
 | `vazio`     | `false`     | Booleano falso          |
 | `vasculhar` | `for`       | Laço sobre sequência    |
@@ -58,11 +70,11 @@
 
 ### Operadores
 
-- **Aritméticos:** `+  -  *  /`
+- **Arithméticos** `+  -  *  /`
 - **Comparação:** `==  !=  <  >  <=  >=`
 - **Atribuição:** `=`
 - **Strings:** use aspas duplas; escapes como `\n`, `\t`, `\\` e `\"` são aceitos.
-- **Comentários:** a linguagem permite comentários de linha iniciados por `//`. Todo o conteúdo após esse marcador é ignorado pelo Scanner até o final da linha, inclusive um `;` que venha depois dele. A quebra de linha continua sendo processada normalmente. O símbolo `#` não inicia comentário, pois está reservado às diretivas de região.
+- **Comentários:** a linguagem permite comentários de linha iniciados por `//`. Todo o conteúdo apó esse marcador  é ignorado pelo Scanner até o final da linha, inclusive um `;` que venha depois dele. A quebra de linha continua sendo processada normalmente. O símbolo `#` não inicia comentário, pois está reservado às diretivas de região.
 
 ### Regiões
 
@@ -108,7 +120,7 @@ guinchar(idade);
 ```
 
 Salve como **Todos os arquivos**.
-4. Abra a pasta do arquivo no Explorador de Arquivos, digite `powershell` na barra de endereço e pressione Enter. Execute:
+4. Abra a pasta do arquivo no Explorador de Arquivos, digite `powershell` na barra de endereçço e pressione Enter. Execute:
 
 ```powershell
 rathyon meu_programa.ra
@@ -118,10 +130,17 @@ O terminal deve mostrar `18`.
 
 ### Opção 2 — Executar a partir do código-fonte
 
-Com Python 3.10 ou superior instalado, execute na raiz do projeto:
+Com Python 3.10 ou superior instalado, crie `meu_programa.ra` na raiz do projeto:
 
-```bash
-python rathyon.py t/teste_completo.ra
+```rathlyon
+queijo idade = 18;
+guinchar(idade);
+````
+
+Execute o arquivo:
+
+```powershell
+python rathyon.py meu_programa.ra
 ```
 
 ### Opção 3 — Build via `config/build.py` (Desenvolvedores)
@@ -133,15 +152,15 @@ python -m pip install -r requirements.txt
 python config/build.py
 ```
 
-No Windows, o executável será criado em `dist/rathyon.exe`. Para executá-lo da raiz do projeto, use `.\dist\rathyon.exe t\teste_completo.ra`.
+No Windows, o executável será criado em `dist/rathyon.exe`. Para executá-lo da raiz do projeto, use `.\dist\rathyon.exe meu_programa.ra`.
 
 #### Configurando o PATH (apenas Windows)
 
 Para poder rodar `rathyon arquivo.ra` de qualquer pasta no seu terminal (sem precisar digitar o caminho completo do `.exe`):
 
 1. Copie o caminho completo da pasta `dist` (ex: `C:\Users\SeuUsuario\Documents\rathyon\dist`).
-2. Pesquise no menu Iniciar por **"Editar as variáveis de ambiente do sistema"**.
-3. Clique em **Variáveis de Ambiente** → encontre a variável **Path** e clique em **Editar**.
+2. Pesquise no menu Iniciar por **\"Editar as variáveis de ambiente do sistema\"*.
+3. Clique em **Variáveis de Ambiente** —# encontre a variável **Path** e clique em **Editar**.
 4. Clique em **Novo**, cole o caminho copiado e dê **OK** em tudo.
 
 > **Importante:** feche e abra um novo terminal para que as alterações tenham efeito.
@@ -149,8 +168,8 @@ Para poder rodar `rathyon arquivo.ra` de qualquer pasta no seu terminal (sem pre
 ### Uso da CLI
 
 ```bash
-python rathyon.py t/teste_completo.ra   # executa pelo código-fonte
-rathyon t/teste_completo.ra             # executa o .exe se dist estiver no PATH
+python rathyon.py meu_programa.ra   # executa pelo código-fonte
+rathyon meu_programa.ra             # executa o .exe se dist estiver no PATH
 ```
 
 Sem arquivo, `rathyon` abre o console interativo, que traduz algumas palavras para Python. Arquivos `.ra` usam o Scanner, o Parser e o Executor do Rathyon.
@@ -163,27 +182,24 @@ As opções `--help`, `--version` e `--info` não estão disponíveis nesta vers
 
 ```text
 RATHYON/
-├── rathyon.py                  # CLI e ponto de entrada
-├── src/                        # Scanner, Parser, Executor e autômatos
+├── assets/                     # Ícones e identidade visual
 ├── config/
-│   ├── palavras_reservadas.json
-│   └── build.py                # Script de build (gera dist/rathyon.exe)
-├── assets/
-│   ├── rathyon.ico
-│   └── rathyon_brand.svg
-├── tests/                      # Testes automatizados
-├── t/                          # Programas de exemplo
-├── docs/                       # Relatório e documentos de apoio
-├── vscode_rathyon_v0.2.0/      # Extensão do VS Code
-└── requirements.txt            # Dependências do build
+│   ├── build.py                # Script de build
+│   └── palavras_reservadas.json
+├── src/                        # Scanner, Parser, Executor e autômatos
+├── rathyon.py                  # CLI e ponto de entrada
+├── requirements.txt            # Dependências do build
+└── README.md
 ```
+
+Exemplos, testes, documentação e extensão do VS Code ficam nas branches indicadas acima.
 
 ---
 
 ## Tecnologias
 
 | Tecnologia      | Uso                                                              |
-|-----------------|------------------------------------------------------------------|
+|-----------------|------------------------------------------------------------|
 | **Python 3**    | Scanner, Parser, Executor e CLI                                  |
 | **JavaScript**  | Extensão de suporte para o VS Code                               |
 | **PyInstaller** | Gera `rathyon.exe` a partir do código-fonte                      |
@@ -202,17 +218,17 @@ Erros são reportados como `Erro de sintaxe` ou `Erro ao executar`, com linha e 
 
 ---
 
-## Criadores
+## Integrantes
 
 | Aluno                             | Matrícula |
 | --------------------------------- | --------- |
-| Pedro Artur R. F. Nogueira        | 01705061  |
+| Pedro Artur Rolemberg Ferreira Nogueira | 01705061  |
 | Marcos Emanuel Celestino Tavares  | 01718690  |
 | Jhonas Xavier dos Santos Silva    | 01694333  |
 | Alessandra Júlia Santos Mendonça  | 01710330  |
 | Guilherme de Oliveira Lopes Silva | 01699872  |
-| Alfred Vicente Silva da Rocha     | 01695802  |
-| Alan Sergio Rodrigues De Carvalho | 01697157  |
+| Alfred Manoel Vincente Silva da Rocha | 01695802  |
+| Alan Sergio Rodrigues de Carvalho | 01697157  |
 
 ---
 **_"Rathyon é um projeto sem fim lucrativos feito por universitários cansados para o mundo."_**
