@@ -21,7 +21,7 @@ Este arquivo contém apenas a T01. As regras seguem o PDF e têm status **PROPOS
 | Símbolos | `+`, `-`, `*`, `/`, `=`, `!`, `<`, `>`, `(`, `)`, `{`, `}`, `[`, `]`, `;`, `,`, `.`, `_`, `#` |
 | Separadores | Espaço, tabulação e quebra de linha (`\n`) |
 
-O alfabeto `Σ` reúne esses quatro grupos. Separadores não geram tokens. `!` isolado é erro. O `.` só forma token sozinho (DELIMITER) quando vem logo antes de letra ou `_`, como em `math.sqrt`; nos demais casos aparece apenas dentro de um `FLOAT`. `#` só é válido no início de uma diretiva de região (seção 3.1); em qualquer outro uso é erro. Strings usam aspas duplas e aceitam caracteres Unicode imprimíveis e escapes JSON na mesma linha.
+O alfabeto `Σ` reúne esses quatro grupos. Separadores não geram tokens. `!` isolado é erro. O `.` forma token sozinho (DELIMITER) quando vem logo antes de letra ou `_`, como em `math.sqrt`. Entre dígitos, compõe um `FLOAT`; nas demais posições, gera erro. `#` só é válido no início de uma diretiva de região (seção 3.1); em qualquer outro uso é erro. Strings usam aspas duplas e aceitam caracteres Unicode imprimíveis e escapes JSON na mesma linha.
 
 ## 3. Categorias de tokens
 
