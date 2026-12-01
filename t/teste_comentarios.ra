@@ -1,0 +1,19 @@
+
+// Teste 1: comentario no inicio do arquivo
+
+// Teste 2: comentario antes de uma declaracao
+queijo numero = 10;
+
+// Teste 3: comentario depois de um comando
+guinchar(numero); // Deve imprimir 10
+
+// Teste 4: comentario entre comandos
+// Esta linha inteira deve ser ignorada
+guinchar(10 / 2);
+
+// Teste 5: duas barras dentro de uma string nao sao comentario
+chiado texto = "Isso // faz parte do texto";
+guinchar(texto);
+
+// Teste 6: comentario no final do arquivo
+// O Scanner deve terminar normalmente
