@@ -32,7 +32,7 @@ O desenvolvimento de uma mini-linguagem de programação envolve a definição d
 
 A proposta usa elementos temáticos relacionados a esses animais como referência para organizar eventos e ações, dando identidade própria à linguagem e uma abordagem diferenciada para aplicar conceitos de linguagens formais.
 
-O relatório apresenta os conceitos e as regras do analisador léxico (Scanner), responsável por percorrer o código-fonte e classificar seus elementos em categorias chamadas tokens. A especificação formal ainda registra decisões pendentes de validação pelo grupo.
+O relatório apresenta os conceitos e as regras do analisador léxico (Scanner), responsável por percorrer o código-fonte e classificar seus elementos em categorias chamadas tokens. A especificação formal registra as regras léxicas da linguagem e o estado das decisões relacionadas à sua evolução.
 
 Na execução de arquivos `.ra`, o programa usa Scanner, Parser e Executor. O console interativo segue um caminho separado e traduz algumas palavras para Python. O relatório aborda linguagens formais, expressões regulares e autômatos usados no Scanner.
 

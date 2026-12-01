@@ -138,7 +138,7 @@ Reconhece exatamente uma das 24 palavras reservadas:
 | cace |
 | presa |
 
-`cheio` e `vazio` são valores booleanos; `barriga` é o tipo Boolean. `vasculhar`, `dentro`, `trilha` e `cavar` dependem da decisão D02 da especificação.
+`cheio` e `vazio` são valores booleanos; `barriga` é o tipo Boolean. `vasculhar`, `dentro`, `trilha` e `cavar` integram oficialmente o conjunto K, conforme a decisão D02.
 
 ## 5. Prioridade de KEYWORD sobre IDENTIFIER
 

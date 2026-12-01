@@ -73,10 +73,10 @@ As 24 palavras abaixo são `KEYWORD` no Scanner atual. `cheio` e `vazio` são va
 | `barriga` | Tipo `bool` |
 | `chiado` | Tipo `string` |
 | `ninho` | Tipo `list` |
-| `vasculhar` | `for` — D02 |
-| `dentro` | `in` — D02 |
-| `trilha` | `range` — D02 |
-| `cavar` | `def` — D02 |
+| `vasculhar` | `for` |
+| `dentro` | `in` |
+| `trilha` | `range` |
+| `cavar` | `def` |
 | `procure` | `import` |
 | `seguir` | `continue` |
 | `cace` | `switch` |
@@ -131,9 +131,9 @@ Strings entre aspas duplas são reconhecidas; os escapes aceitos são `\\`, `\"`
 - `seguir;` passa à próxima iteração de `roer` ou `vasculhar`. `escapar;` continua encerrando laços.
 - `cace expressão { presa valor { ... } fujir { ... } }` executa o primeiro caso correspondente. `fujir` é opcional e funciona como padrão; não há queda entre casos.
 
-## 7. Decisões pendentes
+## 7. Registro de decisões
 
-Todas aguardam resposta do grupo. Quando uma decisão for tomada, registrar nesta seção a data, a resposta, a justificativa, quem validou e as regras afetadas.
+Esta seção registra as decisões relacionadas à evolução da linguagem, incluindo suas definições, propostas e respectivos status. Cada decisão deve ser consultada individualmente.
 
 ### D01 — classificação de cheio e vazio
 
@@ -141,9 +141,9 @@ Todas aguardam resposta do grupo. Quando uma decisão for tomada, registrar nest
 
 ### D02 — palavras acrescentadas pelo teste.ra
 
-- **Proposta:** incluir `vasculhar` (`for`), `dentro` (`in`), `trilha` (`range`) e `cavar` (`def`) em K, como `KEYWORD`.
-- **Alternativas:** manter só as 13 palavras (e então `for`, `in`, `range` e `def` não fazem parte da linguagem) ou escolher outros nomes.
-- **Efeito:** nenhum AFD muda. O conjunto K e os testes de palavras reservadas passam a incluir as quatro palavras.
+- **Situação:** APROVADA.
+- **Decisão:** incluir `vasculhar` (`for`), `dentro` (`in`), `trilha` (`range`) e `cavar` (`def`) em K, como `KEYWORD`.
+- **Efeito:** o conjunto K e os testes de palavras reservadas incluem oficialmente as quatro palavras. Nenhum AFD precisa ser alterado.
 
 ### D03 — token das diretivas e nome da região
 

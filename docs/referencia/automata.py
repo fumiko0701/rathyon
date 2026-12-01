@@ -62,13 +62,14 @@ def classe_simbolo(c: str) -> Optional[str]:
 
 
 # ---------------------------------------------------------------------------
-# Conjunto K de palavras reservadas (SPECIFICATIONS.md §4; 17 palavras)
+# Conjunto K de palavras reservadas (SPECIFICATIONS.md §4; 24 palavras)
 # ---------------------------------------------------------------------------
 
 K_PADRAO = frozenset({
     "farejar", "refarejar", "fujir", "roer", "voltar", "escapar",
     "queijo", "migalha", "guinchar", "ouvir", "sinalizar",
     "cheio", "vazio", "vasculhar", "dentro", "trilha", "cavar",
+    "barriga", "chiado", "ninho", "procure", "seguir", "cace", "presa",
 })
 
 

@@ -67,7 +67,7 @@ O desenvolvimento de uma mini-linguagem de programação envolve a definição d
 
 A proposta consiste em estabelecer uma linguagem temática na qual os elementos utilizados na construção dos comandos estejam relacionados a situações e comportamentos desses animais. Dessa maneira, conceitos como eventos e ações servem como referência para a organização das instruções, proporcionando uma identidade própria à linguagem e uma abordagem diferenciada para a aplicação dos conceitos de linguagens formais.
 
-No âmbito técnico, o relatório apresenta os conceitos e as regras do analisador léxico (Scanner), responsável por percorrer o código-fonte e classificar seus elementos em categorias denominadas tokens. A especificação formal ainda registra decisões pendentes de validação pelo grupo.
+No âmbito técnico, o relatório apresenta os conceitos e as regras do analisador léxico (Scanner), responsável por percorrer o código-fonte e classificar seus elementos em categorias denominadas tokens. A especificação formal registra as regras léxicas da linguagem e o estado das decisões relacionadas à sua evolução.
 
 Na execução de arquivos \texttt{.ra}, o programa usa Scanner, Parser e Executor. O console interativo segue um caminho separado e traduz algumas palavras para Python. O relatório aborda linguagens formais, expressões regulares e autômatos usados no Scanner.
 
@@ -147,7 +147,7 @@ A proposta considera palavras reservadas, identificadores, números inteiros e d
 
 A linguagem também permite comentários de linha iniciados por \texttt{//}. O Scanner ignora todo o conteúdo após esse marcador até o final da linha, sem consumir a quebra de linha, que continua sendo processada normalmente como separador.
 
-A lista completa e as decisões pendentes estão em \href{../markdown/SPECIFICATIONS.md}{SPECIFICATIONS.md}.
+A lista completa de palavras reservadas e o registro das decisões estão em \href{../markdown/SPECIFICATIONS.md}{SPECIFICATIONS.md}.
 
 
 \subsection{Modelagem Matemática e Expressões Regulares}
@@ -226,7 +226,7 @@ O projeto contém testes automatizados para o Scanner e o Parser, além de teste
 
 \section{Conclusão}
 
-O trabalho apresenta as regras léxicas e os autômatos do Rathyon. No programa atual, o Scanner, o Parser e o Executor formam o caminho usado para executar arquivos \texttt{.ra}. A especificação léxica continua em rascunho enquanto algumas decisões aguardam validação do grupo.
+O trabalho apresenta as regras léxicas e os autômatos do Rathyon. No programa atual, o Scanner, o Parser e o Executor formam o caminho usado para executar arquivos \texttt{.ra}. A documentação registra as regras da linguagem e as decisões tomadas durante sua evolução, mantendo identificadas aquelas que ainda precisam de confirmação.
 
 
 \section{Referências}

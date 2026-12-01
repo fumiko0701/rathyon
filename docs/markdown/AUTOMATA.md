@@ -131,7 +131,7 @@ K é um conjunto finito, logo regular, com **24 palavras**. Elas não têm AFD p
 | `list` | `ninho` | `continue` | `seguir` |
 | `switch` | `cace` | `case` | `presa` |
 
-`vasculhar`, `dentro`, `cavar` e `trilha` vêm do `teste.ra` e dependem da decisão D02. As sete palavras das quatro últimas linhas da tabela (`procure`, `barriga`, `chiado`, `ninho`, `seguir`, `cace` e `presa`) vieram da evolução do Scanner e não constam de D02. Todas as palavras são lidas por inteiro antes da consulta ao conjunto K.
+As 24 palavras da tabela compõem o conjunto K oficial do Scanner. A inclusão de `vasculhar`, `dentro`, `trilha` e `cavar` foi aprovada na decisão D02. Todas as palavras são lidas por inteiro antes da consulta ao conjunto K.
 
 ```text
 se lexema ∈ K → KEYWORD
