@@ -1,0 +1,10 @@
+Lista de atualização da documentação
+
+1. Comentários de linha (`//`) — Concluído.
+2. Quantidade de palavras reservadas em `AUTOMATA.md` — Concluído: 24.
+3. Reprodução das verificações no relatório — Parcial: o índice da branch `docs` aponta para o guia de testes; falta incluir os comandos e passos no relatório.
+4. Descrição de strings e listas no PDF — Concluído.
+5. Links para exemplos práticos no README — Concluído.
+6. Palavras reservadas em `config/palavras_reservadas.json` — Concluído.
+7. Regras de ponto e strings em `SPECIFICATIONS.md` e `REGULAR_EXPRESSIONS.md` — Concluído.
+8. Tabelas e simulações de `AUTOMATA.md` no relatório Markdown e LaTeX — Pendente.
