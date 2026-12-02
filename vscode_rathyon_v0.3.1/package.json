@@ -1,0 +1,62 @@
+{
+    "name": "rathyon",
+    "displayName": "Rathyon",
+    "description": "Suporte de linguagem para Rathyon (.ra) com regiões destacadas e cores configuráveis",
+    "version": "0.3.1",
+    "publisher": "fumiko0701",
+    "engines": { "vscode": "^1.74.0" },
+    "categories": ["Programming Languages"],
+    "main": "./src/extension.js",
+    "activationEvents": ["onLanguage:rathyon"],
+    "contributes": {
+        "languages": [
+            {
+                "id": "rathyon",
+                "aliases": ["Rathyon", "rathyon"],
+                "extensions": [".ra"],
+                "configuration": "./language-configuration.json"
+            }
+        ],
+        "grammars": [
+            {
+                "language": "rathyon",
+                "scopeName": "source.ra",
+                "path": "./syntaxes/rathyon.tmLanguage.json"
+            }
+        ],
+        "configuration": {
+            "title": "Rathyon",
+            "properties": {
+                "rathyon.regionHighlightEnabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Destacar regiões #tunel / #toca (fundo suave e ícone no gutter)."
+                },
+                "rathyon.regionBackground": {
+                    "type": "string",
+                    "default": "rgba(255, 204, 0, 0.035)",
+                    "description": "Cor de fundo aplicada a regiões (aceita rgba/hex)."
+                },
+                "rathyon.colors.flow":           { "type": "string", "default": "#F20544", "description": "Cor das palavras de fluxo." },
+                "rathyon.colors.typeInt":        { "type": "string", "default": "#F29F05", "description": "Cor de 'queijo' (int)." },
+                "rathyon.colors.typeFloat":      { "type": "string", "default": "#F2B807", "description": "Cor de 'migalha' (float)." },
+                "rathyon.colors.typeBool":       { "type": "string", "default": "#F26522", "description": "Cor de 'barriga' (bool)." },
+                "rathyon.colors.typeString":     { "type": "string", "default": "#D94F04", "description": "Cor de 'chiado' (str)." },
+                "rathyon.colors.typeList":       { "type": "string", "default": "#A6290D", "description": "Cor de 'ninho' (list)." },
+                "rathyon.colors.boolean":        { "type": "string", "default": "#569CD6", "description": "Cor de 'cheio' e 'vazio' (True/False)." },
+                "rathyon.colors.builtin":        { "type": "string", "default": "#F28705", "description": "Cor de guinchar, trilha, vasculhar, cavar." },
+                "rathyon.colors.import":         { "type": "string", "default": "#C586C0", "description": "Cor de 'procure' (import)." },
+                "rathyon.colors.event":          { "type": "string", "default": "#8C031C", "description": "Cor de 'ouvir' e 'sinalizar'." },
+                "rathyon.colors.preposition":    { "type": "string", "default": "#BF4904", "description": "Cor de 'dentro'." },
+                "rathyon.colors.comment":        { "type": "string", "default": "#6A9955", "description": "Cor dos comentários //." },
+                "rathyon.colors.string":         { "type": "string", "default": "#CE9178", "description": "Cor das strings entre aspas." },
+                "rathyon.colors.number":         { "type": "string", "default": "#B5CEA8", "description": "Cor dos números literais." },
+                "rathyon.colors.regionKeyword":  { "type": "string", "default": "#FFCC00", "description": "Cor de #tunel / #toca / #vaparatunel." },
+                "rathyon.colors.regionEntrada":  { "type": "string", "default": "#4CAF50", "description": "Cor do nome da região 'entrada'." },
+                "rathyon.colors.regionPassagem": { "type": "string", "default": "#FFCC00", "description": "Cor do nome da região 'passagem'." },
+                "rathyon.colors.regionSaida":    { "type": "string", "default": "#F44336", "description": "Cor do nome da região 'saida'." },
+                "rathyon.colors.regionCustom":   { "type": "string", "default": "#F29F05", "description": "Cor base para nomes de regiões customizadas." }
+            }
+        }
+    }
+}
