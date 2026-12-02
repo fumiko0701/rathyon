@@ -7,7 +7,7 @@ Esta branch reúne arquivos usados junto com o interpretador, que está na branc
 - `t/`: programas `.ra` para testar manualmente. O guia está em [t/README_TESTES.md](t/README_TESTES.md).
 - `tests/`: testes automatizados em Python.
 - `RathyonInstaller/`: arquivos do instalador para Windows.
-- `vscode_rathyon_v0.2.0/`: extensão do VS Code.
+- `vscode_rathyon_vX.Y.Z/`: extensão do VS Code.
 
 Esta branch não contém `rathyon.py` nem `src/`. Para executar os programas e testes, coloque as pastas `t/` e/ou `tests/` na raiz de uma cópia da branch `main`. Os comandos do guia de `t/` pressupõem essa organização.
 

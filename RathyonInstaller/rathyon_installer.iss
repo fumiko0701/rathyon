@@ -6,7 +6,6 @@
 
 [Setup]
 AppName=Rathyon
-AppVersion=0.2.0
 AppPublisher=fumiko0701
 AppPublisherURL=https://github.com/fumiko0701/rathyon
 AppSupportURL=https://github.com/fumiko0701/rathyon
