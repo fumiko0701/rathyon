@@ -6,6 +6,7 @@
 
 [Setup]
 AppName=Rathyon
+AppVersion={code:GetDownloadedVersion}
 AppPublisher=fumiko0701
 AppPublisherURL=https://github.com/fumiko0701/rathyon
 AppSupportURL=https://github.com/fumiko0701/rathyon
