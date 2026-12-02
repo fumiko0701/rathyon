@@ -1,2 +1,2 @@
 # Arquivos da linguagem Rathyon
-*.ra linguist-language=Rathyon
+*.ra linguist-language=Text linguist-detectable=true
