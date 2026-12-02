@@ -1,0 +1,105 @@
+{
+    "name": "rathyon",
+    "displayName": "Rathyon",
+    "description": "Suporte de linguagem para Rathyon (.ra) com regiões destacadas e cores configuráveis",
+    "version": "0.3.0",
+    "publisher": "fumiko0701",
+    "engines": {
+        "vscode": "^1.74.0"
+    },
+    "categories": [
+        "Programming Languages"
+    ],
+    "main": "./src/extension.js",
+    "activationEvents": [
+        "onLanguage:rathyon",
+        "onStartupFinished"
+    ],
+    "contributes": {
+        "languages": [
+            {
+                "id": "rathyon",
+                "aliases": ["Rathyon", "rathyon"],
+                "extensions": [".ra"],
+                "configuration": "./language-configuration.json"
+            }
+        ],
+        "grammars": [
+            {
+                "language": "rathyon",
+                "scopeName": "source.ra",
+                "path": "./syntaxes/rathyon.tmLanguage.json"
+            }
+        ],
+        "configurationDefaults": {
+            "editor.tokenColorCustomizations": {
+                "[rathyon]": {
+                    "textMateRules": [
+                        { "scope": "keyword.control.flow.rathyon",           "settings": { "foreground": "#F20544", "fontStyle": "bold" } },
+                        { "scope": "storage.type.int.rathyon",                "settings": { "foreground": "#F29F05", "fontStyle": "bold" } },
+                        { "scope": "storage.type.float.rathyon",              "settings": { "foreground": "#F2B807", "fontStyle": "bold" } },
+                        { "scope": "storage.type.bool.rathyon",               "settings": { "foreground": "#F26522", "fontStyle": "bold" } },
+                        { "scope": "storage.type.string.rathyon",             "settings": { "foreground": "#D94F04", "fontStyle": "bold" } },
+                        { "scope": "storage.type.list.rathyon",               "settings": { "foreground": "#A6290D", "fontStyle": "bold" } },
+                        { "scope": "constant.language.boolean.rathyon",       "settings": { "foreground": "#569CD6", "fontStyle": "bold" } },
+                        { "scope": "support.function.builtin.rathyon",        "settings": { "foreground": "#F28705" } },
+                        { "scope": "keyword.control.import.rathyon",          "settings": { "foreground": "#C586C0", "fontStyle": "bold" } },
+                        { "scope": "keyword.other.event.rathyon",             "settings": { "foreground": "#8C031C", "fontStyle": "bold" } },
+                        { "scope": "keyword.other.preposition.rathyon",       "settings": { "foreground": "#BF4904" } },
+                        { "scope": "keyword.control.region.rathyon",          "settings": { "foreground": "#FFCC00", "fontStyle": "bold" } },
+                        { "scope": "keyword.control.endregion.rathyon",       "settings": { "foreground": "#FFCC00", "fontStyle": "bold" } },
+                        { "scope": "keyword.control.vaparatunel.rathyon",     "settings": { "foreground": "#FFCC00", "fontStyle": "bold" } },
+                        { "scope": "entity.name.region.entrada.rathyon",      "settings": { "foreground": "#4CAF50", "fontStyle": "bold" } },
+                        { "scope": "entity.name.region.passagem.rathyon",     "settings": { "foreground": "#FFCC00", "fontStyle": "bold" } },
+                        { "scope": "entity.name.region.saida.rathyon",        "settings": { "foreground": "#F44336", "fontStyle": "bold" } },
+                        { "scope": "entity.name.region.rathyon",              "settings": { "foreground": "#F29F05", "fontStyle": "bold" } },
+                        { "scope": "comment.line.double-slash.rathyon",       "settings": { "foreground": "#6A9955", "fontStyle": "italic" } },
+                        { "scope": "string.quoted.double.rathyon",            "settings": { "foreground": "#CE9178" } },
+                        { "scope": "constant.character.escape.rathyon",       "settings": { "foreground": "#D7BA7D" } },
+                        { "scope": "constant.numeric.rathyon",                "settings": { "foreground": "#B5CEA8" } }
+                    ]
+                }
+            }
+        },
+        "configuration": {
+            "title": "Rathyon",
+            "properties": {
+                "rathyon.regionHighlightEnabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Destacar regiões #tunel / #toca (fundo suave e ícone no gutter)."
+                },
+                "rathyon.regionBackground": {
+                    "type": "string",
+                    "default": "rgba(255, 204, 0, 0.035)",
+                    "description": "Cor de fundo aplicada a regiões (aceita rgba/hex)."
+                },
+                "rathyon.colors.enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Aplicar as cores definidas em 'rathyon.colors.*'. Desmarque para voltar a usar as cores padrão do tema.",
+                    "order": 0
+                },
+                "rathyon.colors.flow":          { "type": "string", "default": "#F20544", "order": 1,  "description": "Cor das palavras de fluxo: farejar, refarejar, fujir, roer, escapar, voltar, seguir, cace, presa." },
+                "rathyon.colors.typeInt":       { "type": "string", "default": "#F29F05", "order": 2,  "description": "Cor de 'queijo' (int)." },
+                "rathyon.colors.typeFloat":     { "type": "string", "default": "#F2B807", "order": 3,  "description": "Cor de 'migalha' (float)." },
+                "rathyon.colors.typeBool":      { "type": "string", "default": "#F26522", "order": 4,  "description": "Cor de 'barriga' (bool)." },
+                "rathyon.colors.typeString":    { "type": "string", "default": "#D94F04", "order": 5,  "description": "Cor de 'chiado' (str)." },
+                "rathyon.colors.typeList":      { "type": "string", "default": "#A6290D", "order": 6,  "description": "Cor de 'ninho' (list)." },
+                "rathyon.colors.boolean":       { "type": "string", "default": "#569CD6", "order": 7,  "description": "Cor de 'cheio' e 'vazio' (True/False)." },
+                "rathyon.colors.builtin":       { "type": "string", "default": "#F28705", "order": 8,  "description": "Cor de guinchar, trilha, vasculhar, cavar." },
+                "rathyon.colors.import":        { "type": "string", "default": "#C586C0", "order": 9,  "description": "Cor de 'procure' (import)." },
+                "rathyon.colors.event":         { "type": "string", "default": "#8C031C", "order": 10, "description": "Cor de 'ouvir' e 'sinalizar'." },
+                "rathyon.colors.preposition":   { "type": "string", "default": "#BF4904", "order": 11, "description": "Cor de 'dentro'." },
+                "rathyon.colors.comment":       { "type": "string", "default": "#6A9955", "order": 12, "description": "Cor dos comentários //." },
+                "rathyon.colors.string":        { "type": "string", "default": "#CE9178", "order": 13, "description": "Cor das strings entre aspas." },
+                "rathyon.colors.number":        { "type": "string", "default": "#B5CEA8", "order": 14, "description": "Cor dos números literais." },
+                "rathyon.colors.regionKeyword": { "type": "string", "default": "#FFCC00", "order": 15, "description": "Cor de #tunel / #toca / #vaparatunel." },
+                "rathyon.colors.regionEntrada": { "type": "string", "default": "#4CAF50", "order": 16, "description": "Cor do nome da região 'entrada'." },
+                "rathyon.colors.regionPassagem":{ "type": "string", "default": "#FFCC00", "order": 17, "description": "Cor do nome da região 'passagem'." },
+                "rathyon.colors.regionSaida":   { "type": "string", "default": "#F44336", "order": 18, "description": "Cor do nome da região 'saida'." },
+                "rathyon.colors.regionCustom":  { "type": "string", "default": "#F29F05", "order": 19, "description": "Cor base para nomes de regiões customizadas (paleta queijo é derivada desta cor, quando aplicável)." }
+            }
+        }
+    }
+}

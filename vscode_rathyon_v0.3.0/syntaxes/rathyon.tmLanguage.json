@@ -122,10 +122,11 @@
                     "name": "keyword.control.flow.rathyon",
                     "match": "\\b(farejar|refarejar|fujir|roer|escapar|voltar|seguir|cace|presa)\\b"
                 },
-                {
-                    "name": "storage.type.rathyon",
-                    "match": "\\b(queijo|migalha|barriga|chiado|ninho)\\b"
-                },
+                { "name": "storage.type.int.rathyon",    "match": "\\bqueijo\\b" },
+                { "name": "storage.type.float.rathyon",  "match": "\\bmigalha\\b" },
+                { "name": "storage.type.bool.rathyon",   "match": "\\bbarriga\\b" },
+                { "name": "storage.type.string.rathyon", "match": "\\bchiado\\b" },
+                { "name": "storage.type.list.rathyon",   "match": "\\bninho\\b" },
                 {
                     "name": "constant.language.boolean.rathyon",
                     "match": "\\b(cheio|vazio)\\b"
@@ -134,18 +135,9 @@
                     "name": "support.function.builtin.rathyon",
                     "match": "\\b(guinchar|trilha|vasculhar|cavar)\\b"
                 },
-                {
-                    "name": "keyword.control.import.rathyon",
-                    "match": "\\bprocure\\b"
-                },
-                {
-                    "name": "keyword.other.event.rathyon",
-                    "match": "\\b(ouvir|sinalizar)\\b"
-                },
-                {
-                    "name": "keyword.other.preposition.rathyon",
-                    "match": "\\b(dentro)\\b"
-                }
+                { "name": "keyword.control.import.rathyon", "match": "\\bprocure\\b" },
+                { "name": "keyword.other.event.rathyon",    "match": "\\b(ouvir|sinalizar)\\b" },
+                { "name": "keyword.other.preposition.rathyon", "match": "\\bdentro\\b" }
             ]
         },
         "strings": {
