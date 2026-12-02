@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Rathyon
-Versão 0.2.0
+Versão 0.2.3
 Como usar: python rathyon.py <arquivo.ra> ou rathyon <arquivo.ra>
 """
 import sys
@@ -125,7 +125,7 @@ def iniciar_repl():
         print(f"Erro ao carregar config/palavras_reservadas.json: {e}")
         sys.exit(1)
 
-    print("Rathyon 0.2.0 - CLI interativa")
+    print("Rathyon 0.2.3 - CLI interativa")
     print("Digite instruções Rathyon. Ctrl+Z para sair.\n")
     console = RathyonConsole(mapa)
     console.interact(banner="")

@@ -13,7 +13,7 @@
 <br/>
 
 - **Extensão:** `.ra`
-- **Versão da linguagem:** 0.2.0
+- **Versão da linguagem:** 0.2.3
 - **Implementação:** Python (Scanner, Parser e Executor em módulos separados)
 - **Plataforma do instalador:** Windows
 
@@ -86,7 +86,6 @@ As regiões organizam blocos do programa e permitem saltar para uma região pelo
 
 As regiões `entrada` e `saida` são executadas no início e no fim do programa. `passagem` identifica uma região comum e recebe destaque no VS Code.
 
-> O instalador publicado na versão 0.2.0 ainda usa os nomes antigos das regiões. Os nomes desta seção estão no código-fonte atual.
 ---
 ### Regras e limitações
 
