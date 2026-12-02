@@ -7,6 +7,9 @@ __pycache__/
 *.egg-info/
 .eggs/
 
+# Arquivos gerados pelo Inno Setup
+RathyonInstaller/Output/
+
 #extensão auxiliar
 vscode-rathyon/
 rathyonsetup.py
