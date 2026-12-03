@@ -4,8 +4,7 @@ Mede o tempo de execução em vários tamanhos de entrada e, quando a
 biblioteca externa ``matplotlib`` estiver disponível, gera gráficos
 (PNG) para visualizar a eficiência do Scanner e do Executor.
 
-Serve para comparar desempenho antes e depois de futuras otimizações
-sem alterar nada no repositório.
+Os resultados são gravados em bench/resultados/ para comparação entre versões.
 """
 
 from __future__ import annotations
@@ -104,7 +103,7 @@ def benchmark_executor_multi(tamanhos=(100, 300, 600, 1000), repeticoes: int = 3
             "max": maxima,
         })
         print(
-            f"n_ops={n_ops:5d} | nós={n_nos:5d} | "
+            f"termos={n_ops:5d} | instruções={n_nos:5d} | "
             f"médio={media:.4f}s | mín={minima:.4f}s | máx={maxima:.4f}s"
         )
     return resultados
@@ -130,7 +129,7 @@ def benchmark_scanner_multi(tamanhos=(200, 500, 1000, 1500, 2000), repeticoes: i
             "max": maxima,
         })
         print(
-            f"linhas={n_linhas:5d} | chars={n_chars:7d} | "
+            f"blocos de 3 linhas={n_linhas:5d} | chars={n_chars:7d} | "
             f"médio={media:.4f}s | mín={minima:.4f}s | máx={maxima:.4f}s"
         )
     return resultados
@@ -165,7 +164,7 @@ def gerar_graficos(resultados_executor, resultados_scanner, pasta_saida=PASTA_RE
     plt.figure(figsize=(8, 5))
     plt.plot(xs_exec, ys_exec, marker="o", label="Médio", color="#1f77b4")
     plt.fill_between(xs_exec, ys_exec_min, ys_exec_max, color="#1f77b4", alpha=0.2, label="Mín–Máx")
-    plt.xlabel("Tamanho da AST (n_ops — expressões binárias aninhadas)")
+    plt.xlabel("Número de termos por expressão")
     plt.ylabel("Tempo de execução (s)")
     plt.title("Executor — Eficiência vs Tamanho da Entrada")
     plt.grid(True, alpha=0.3)
@@ -185,7 +184,7 @@ def gerar_graficos(resultados_executor, resultados_scanner, pasta_saida=PASTA_RE
     plt.figure(figsize=(8, 5))
     plt.plot(xs_scan, ys_scan, marker="o", label="Médio", color="#2ca02c")
     plt.fill_between(xs_scan, ys_scan_min, ys_scan_max, color="#2ca02c", alpha=0.2, label="Mín–Máx")
-    plt.xlabel("Tamanho do código-fonte (número de linhas .ra)")
+    plt.xlabel("Tamanho do código-fonte (blocos de 3 linhas)")
     plt.ylabel("Tempo de execução (s)")
     plt.title("Scanner / Lexer — Eficiência vs Tamanho da Entrada")
     plt.grid(True, alpha=0.3)
@@ -200,7 +199,7 @@ def gerar_graficos(resultados_executor, resultados_scanner, pasta_saida=PASTA_RE
 
 
 def salvar_resultados_json(resultados_executor, resultados_scanner, pasta_saida=PASTA_RESULTADOS):
-    """Salva os resultados brutos em JSON para reprodução posterior."""
+    """Salva os tamanhos das entradas e os tempos médio, mínimo e máximo."""
     os.makedirs(pasta_saida, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     caminho = os.path.join(pasta_saida, f"resultados_{timestamp}.json")
@@ -219,11 +218,11 @@ def imprimir_resumo(resultados_executor, resultados_scanner):
     print("RESUMO DOS RESULTADOS")
     print("=" * 60)
     print("\n-- Executor --")
-    print(f"{'n_ops':>7} | {'nós':>6} | {'médio (s)':>10} | {'mín (s)':>9} | {'máx (s)':>9}")
+    print(f"{'termos':>7} | {'instruções':>10} | {'médio (s)':>10} | {'mín (s)':>9} | {'máx (s)':>9}")
     for r in resultados_executor:
-        print(f"{r['tamanho']:>7} | {r['nos']:>6} | {r['medio']:>10.4f} | {r['min']:>9.4f} | {r['max']:>9.4f}")
+        print(f"{r['tamanho']:>7} | {r['nos']:>10} | {r['medio']:>10.4f} | {r['min']:>9.4f} | {r['max']:>9.4f}")
     print("\n-- Scanner / Lexer --")
-    print(f"{'linhas':>7} | {'chars':>8} | {'médio (s)':>10} | {'mín (s)':>9} | {'máx (s)':>9}")
+    print(f"{'blocos':>7} | {'chars':>8} | {'médio (s)':>10} | {'mín (s)':>9} | {'máx (s)':>9}")
     for r in resultados_scanner:
         print(f"{r['tamanho']:>7} | {r['chars']:>8} | {r['medio']:>10.4f} | {r['min']:>9.4f} | {r['max']:>9.4f}")
 

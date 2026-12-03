@@ -1,11 +1,12 @@
 # Testes manuais da Rathyon
 
 Os arquivos `.ra` desta pasta exercitam o interpretador atual (Scanner → Parser → Executor).
-Execute os testes de sucesso a partir da raiz do repositório:
+Copie `t/` da branch `utils` para a raiz da `main`, ao lado de `rathyon.py`. Nessa pasta, execute os casos de sucesso com Python 3.10 ou superior.
 
 ```powershell
 python rathyon.py t/teste.ra
 python rathyon.py t/teste_scanner.ra
+python rathyon.py t/teste_comentarios.ra
 python rathyon.py t/teste_parser.ra
 python rathyon.py t/teste_operadores.ra
 python rathyon.py t/teste_condicionais.ra
@@ -53,6 +54,8 @@ python rathyon.py t/teste_erros_regioes_reservadas.ra
 
 ## Cobertura por arquivo
 
+- `teste.ra`: declara e imprime valores dos cinco tipos básicos.
+- `teste_comentarios.ra`: verifica comentários de linha, divisão com `/` e `//` dentro de uma string.
 - `teste_scanner.ra`: identificadores, palavras reservadas, inteiros, floats, strings, escapes, booleanos, listas e operadores.
 - `teste_parser.ra`: declarações tipadas, atribuições, blocos, condicionais, funções, parâmetros, retornos e chamadas.
 - `teste_operadores.ra`: operadores aritméticos, unário e relacionais.
