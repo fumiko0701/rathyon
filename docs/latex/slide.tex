@@ -1,0 +1,751 @@
+\documentclass[aspectratio=169,10pt,t]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+
+% ======================= CORES E TEMA =======================
+\definecolor{rtBrown}{HTML}{5B3A1E}
+\definecolor{rtOrange}{HTML}{D9731A}
+\definecolor{rtSoft}{HTML}{FBF3EA}
+\definecolor{rtGrey}{HTML}{F2F2F2}
+\setbeamercolor{frametitle}{fg=rtBrown,bg=white}
+\setbeamercolor{title}{fg=rtBrown}
+\setbeamercolor{structure}{fg=rtOrange}
+\setbeamercolor{block title}{bg=rtBrown,fg=white}
+\setbeamercolor{block body}{bg=rtSoft,fg=black}
+\setbeamercolor{itemize item}{fg=rtOrange}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+% ======================= QUEM APRESENTA =======================
+% Troque os nomes aqui se a divisão for outra.
+\newcommand{\pA}{Pedro}      \newcommand{\pB}{Marcos}
+\newcommand{\pC}{Jhonas}     \newcommand{\pD}{Alessandra}
+\newcommand{\pE}{Guilherme}  \newcommand{\pF}{Alfred}
+\newcommand{\pG}{Alan}
+\newcommand{\quem}{}
+
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to\paperwidth{%
+    \begin{beamercolorbox}[wd=.62\paperwidth,ht=2.4ex,dp=1ex,left,leftskip=2ex]{}
+      \scriptsize\color{rtBrown} Rathyon --- Scanner da Linguagem do Rato
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.30\paperwidth,ht=2.4ex,dp=1ex,right]{}
+      \scriptsize\color{rtOrange}\quem
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.08\paperwidth,ht=2.4ex,dp=1ex,right,rightskip=2ex]{}
+      \scriptsize\color{rtBrown}\insertframenumber
+    \end{beamercolorbox}}%
+  \vskip0pt}
+
+% ======================= LISTINGS =======================
+\lstset{
+  language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{rtBrown}\bfseries,
+  commentstyle=\color{gray}\itshape, stringstyle=\color{rtOrange},
+  backgroundcolor=\color{rtGrey}, frame=single, rulecolor=\color{rtBrown!40},
+  showstringspaces=false, breaklines=true, columns=fullflexible,
+  xleftmargin=2pt, xrightmargin=2pt, aboveskip=2pt, belowskip=2pt
+}
+
+% ======================= TIKZ =======================
+\tikzset{
+  every state/.style={minimum size=8mm, inner sep=1pt, font=\scriptsize, draw=rtBrown, fill=rtSoft, thick},
+  accepting/.style={double distance=1.2pt},
+  initial text=,
+  >={Stealth[length=2mm]},
+  every edge/.append style={thick, draw=rtBrown},
+  lbl/.style={font=\scriptsize, inner sep=1.5pt, text=rtOrange!80!black}
+}
+
+\title{Rathyon: Analisador Léxico para a Mini-Linguagem do Rato}
+\subtitle{Especificação formal, autômatos finitos determinísticos, minimização e implementação}
+\author{\footnotesize Pedro Artur R. F. Nogueira, Marcos Emanuel C. Tavares, Jhonas Xavier dos S. Silva,\\
+Alessandra Júlia S. Mendonça, Guilherme de O. L. Silva, Alfred Manoel V. S. da Rocha, Alan Sergio R. de Carvalho}
+\institute{Centro Universitário Maurício de Nassau --- Ciência da Computação}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \renewcommand{\quem}{}
+  \titlepage
+\end{frame}
+
+\begin{frame}{1. Objetivo, escopo e visão geral}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Objetivo geral}
+\small Desenvolver, formalizar e apresentar a \textbf{especificação matemática} e o projeto de um
+\textbf{autômato} que reconhece e valida tokens de uma mini-linguagem.
+\end{block}
+\begin{block}{Escopo: Analisador Léxico (Scanner)}
+\small Palavras-chave, identificadores, inteiros, \emph{floats}, operadores, delimitadores, \emph{strings} e comentários.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\textbf{\color{rtOrange}Rathyon (``Linguagem do Rato'')}
+\begin{itemize}\small
+  \item Sintaxe em português, arquivos \texttt{.ra}, escrita em Python
+  \item \texttt{queijo} = inteiro, \texttt{farejar} = \emph{if}, \texttt{guinchar} = \emph{print}
+  \item Eventos (\texttt{ouvir}/\texttt{sinalizar}) e regiões (\texttt{\#tunel}/\texttt{\#toca})
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\centering
+\begin{tikzpicture}[
+  etapa/.style={rectangle, rounded corners=4pt, draw=rtBrown, fill=rtSoft, thick,
+                minimum width=2.7cm, minimum height=1.0cm, align=center, font=\footnotesize},
+  seta/.style={-{Stealth[length=2.5mm]}, thick, rtOrange}]
+  \node[etapa] (src) {Arquivo \texttt{.ra}};
+  \node[etapa, right=0.9cm of src, fill=rtOrange!20, line width=1.4pt] (sc) {\textbf{Scanner} (AFDs)\\\scriptsize foco deste trabalho};
+  \node[etapa, right=0.9cm of sc] (pa) {\textbf{Parser}\\\scriptsize gera a AST};
+  \node[etapa, right=0.9cm of pa] (ex) {\textbf{Executor}\\\scriptsize roda a AST};
+  \draw[seta] (src) -- (sc);
+  \draw[seta] (sc) -- node[above,font=\scriptsize\ttfamily]{tokens} (pa);
+  \draw[seta] (pa) -- node[above,font=\scriptsize\ttfamily]{AST} (ex);
+\end{tikzpicture}
+
+\vspace{1mm}\footnotesize
+Token = \textbf{categoria} + \textbf{lexema} + \textbf{linha} + \textbf{coluna}, \quad AFDs simulados explicitamente, \textbf{sem \texttt{re}}.
+\end{frame}
+
+
+
+
+\begin{frame}{2. Especificação léxica: alfabeto e categorias}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\textbf{\color{rtOrange}Alfabeto $\Sigma$}
+\begin{itemize}\small
+  \item Letras $L=\{a..z, A..Z\}$ (sem acento)
+  \item Dígitos $D=\{0..9\}$
+  \item Símbolos: \texttt{+ - * / = ! < > ( ) \{ \} [ ] ; , . \_ \#}
+  \item Separadores: espaço, tab, \texttt{\textbackslash n}
+\end{itemize}
+\textbf{\color{rtOrange}Conjunto $K$ (24 palavras reservadas)}\\
+{\scriptsize\texttt{farejar refarejar fujir roer vasculhar dentro trilha escapar seguir voltar cavar
+guinchar queijo migalha barriga chiado ninho cheio vazio ouvir sinalizar procure cace presa}}
+\end{column}
+\begin{column}{0.52\textwidth}
+\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Categoria} & \textbf{Exemplo}\\
+\midrule
+\texttt{KEYWORD} & \texttt{farejar}, \texttt{queijo}\\
+\texttt{IDENTIFIER} & \texttt{idade}, \texttt{\_x1}\\
+\texttt{INTEGER} & \texttt{007}, \texttt{42}\\
+\texttt{FLOAT} & \texttt{3.14}\\
+\texttt{STRING} & \texttt{"oi"}\\
+\texttt{ARITHMETIC\_OPERATOR} & \texttt{+ - * /}\\
+\texttt{RELATIONAL\_OPERATOR} & \texttt{== != < > <= >=}\\
+\texttt{ASSIGNMENT} & \texttt{=}\\
+\texttt{DELIMITER} & \texttt{( ) \{ \} [ ] ; , .}\\
+\texttt{REGION\_START/END}, \texttt{GOTO} & \texttt{\#tunel x}, \texttt{\#toca}, \texttt{\#vaparatunel x}\\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\scriptsize Regra de prioridade: $K\subset L(\text{IDENTIFIER})$; lê-se a palavra inteira e consulta-se $K$ (\texttt{farejares} $\Rightarrow$ identificador).
+\end{frame}
+
+\begin{frame}{2. Definição formal dos autômatos}
+\begin{block}{Todo AFD do Scanner é uma tupla}
+\vspace{-2mm}
+\[
+M=(Q,\Sigma,\delta,q_0,F),\qquad \delta:Q\times\Sigma\to Q\ \text{(total, com poço } q_d\text{)}
+\]
+\end{block}
+\footnotesize
+\begin{align*}
+M_{\text{ID}}  &= (\{q_0,q_1,q_d\},\ L\cup D\cup\{\_\},\ \delta_{\text{ID}},\ q_0,\ \{q_1\})\\
+M_{\text{NUM}} &= (\{q_0,q_1,q_2,q_3,q_d\},\ D\cup\{.\},\ \delta_{\text{NUM}},\ q_0,\ \{q_1,q_3\})\\
+M_{\text{OP}}  &= (\{q_0,\dots,q_8,q_d\},\ \{=,!,<,>\},\ \delta_{\text{OP}},\ q_0,\ \{q_1,q_2,q_4,q_5,q_6,q_7,q_8\})\\
+M_{\text{ARI}} &= (\{q_0,q_f,q_d\},\ \{+,-,*,/\},\ \delta_{\text{ARI}},\ q_0,\ \{q_f\})
+\end{align*}
+\vspace{2mm}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{AFD} & \textbf{Expressão regular}\\\midrule
+$M_{\text{ID}}$ & $(L\mid\_)(L\mid D\mid\_)^*$\\
+$M_{\text{NUM}}$ & $D^+$ (INTEGER) $\mid$ $D^+\,.\,D^+$ (FLOAT)\\
+$M_{\text{OP}}$ & $=\ \mid\ ==\ \mid\ !=\ \mid\ <\ \mid\ <=\ \mid\ >\ \mid\ >=$\\
+$M_{\text{ARI}}$ & $+\mid-\mid*\mid/$\\
+\bottomrule
+\end{tabular}
+
+\vspace{1mm}
+Convenções: $q_d$ é o \textbf{estado poço}; em $M_{\text{NUM}}$, $q_1$ é final de INTEGER e $q_3$ de FLOAT.
+Outros AFDs: $M_{\text{DIR}}$ (diretivas), $M_{\text{NOME}}$ (nome de região), $M_{\text{COM}}$ (comentário \texttt{//}).
+\end{frame}
+
+
+
+
+\begin{frame}{3. AFDs de identificadores e de números}
+\begin{columns}[T]
+\begin{column}{0.40\textwidth}
+\textbf{\color{rtOrange}$M_{\text{ID}}$}: $(L\mid\_)(L\mid D\mid\_)^*$\\[1mm]
+\centering
+\begin{tikzpicture}[node distance=1.3cm, auto]
+  \node[state, initial] (q0) {$q_0$};
+  \node[state, accepting, right=of q0] (q1) {$q_1$};
+  \node[state, below=0.9cm of q0, xshift=1.1cm] (qd) {$q_d$};
+  \path[->]
+    (q0) edge node[lbl,above] {$L,\_$} (q1)
+    (q1) edge[loop above] node[lbl] {$L,D,\_$} (q1)
+    (q0) edge node[lbl,left] {$D$} (qd)
+    (qd) edge[loop below] node[lbl] {$*$} (qd);
+\end{tikzpicture}\\[1mm]
+\scriptsize Começar por dígito vai ao poço: \texttt{1x} não é identificador. Palavra em $K$ $\Rightarrow$ KEYWORD.
+\end{column}
+\begin{column}{0.58\textwidth}
+\textbf{\color{rtOrange}$M_{\text{NUM}}$}: $D^+$ (INTEGER) $\mid$ $D^+\,.\,D^+$ (FLOAT)\\[1mm]
+\centering
+\begin{tikzpicture}[node distance=1.0cm, auto]
+  \node[state, initial] (n0) {$q_0$};
+  \node[state, accepting, right=of n0] (n1) {$q_1$};
+  \node[state, right=of n1] (n2) {$q_2$};
+  \node[state, accepting, right=of n2] (n3) {$q_3$};
+  \path[->]
+    (n0) edge node[lbl,above] {$D$} (n1)
+    (n1) edge[loop above] node[lbl] {$D$} (n1)
+    (n1) edge node[lbl,above] {$.$} (n2)
+    (n2) edge node[lbl,above] {$D$} (n3)
+    (n3) edge[loop above] node[lbl] {$D$} (n3);
+\end{tikzpicture}\\[1mm]
+\scriptsize $q_1$ final de \textbf{INTEGER}; $q_3$ final de \textbf{FLOAT}; o resto vai ao poço $q_d$.
+\end{column}
+\end{columns}
+\vspace{0mm}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Entrada} & \textbf{Percurso} & \textbf{Resultado}\\\midrule
+\texttt{3.14} & $q_0\xrightarrow{3}q_1\xrightarrow{.}q_2\xrightarrow{1}q_3\xrightarrow{4}q_3$ & FLOAT\\
+\texttt{5.} & $q_0\xrightarrow{5}q_1\xrightarrow{.}q_2$ (não final: volta a $q_1$) & INTEGER \texttt{5} + erro no ponto\\
+\texttt{123abc} & $q_0\to q_1\to q_1\to q_1$, mas \texttt{a} cola em número & \textbf{um} erro (regra 6)\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+
+
+\begin{frame}{4. AFD de atribuição e operadores relacionais}
+\centering
+\begin{tikzpicture}[node distance=1.9cm, auto, scale=0.95, transform shape]
+  \node[state, initial] (q0) {$q_0$};
+  \node[state, accepting, above right=0.9cm and 2.0cm of q0] (q1) {$q_1$};
+  \node[state, accepting, right=of q1] (q2) {$q_2$};
+  \node[state, right=1.55cm of q0, yshift=-0.0cm] (q3) {$q_3$};
+  \node[state, accepting, right=of q3] (q4) {$q_4$};
+  \node[state, accepting, below right=0.7cm and 2.0cm of q0, yshift=-0.2cm] (q5) {$q_5$};
+  \node[state, accepting, right=of q5] (q6) {$q_6$};
+  \node[state, accepting, below=0.75cm of q5] (q7) {$q_7$};
+  \node[state, accepting, right=of q7] (q8) {$q_8$};
+  \path[->]
+    (q0) edge[bend left=12]  node[lbl,above left] {$=$} (q1)
+    (q1) edge node[lbl,above] {$=$} (q2)
+    (q0) edge node[lbl,above,pos=0.55] {$!$} (q3)
+    (q3) edge node[lbl,above] {$=$} (q4)
+    (q0) edge[bend right=12] node[lbl,below left,pos=0.4] {$<$} (q5)
+    (q5) edge node[lbl,above] {$=$} (q6)
+    (q0) edge[bend right=40] node[lbl,left] {$>$} (q7)
+    (q7) edge node[lbl,above] {$=$} (q8);
+\end{tikzpicture}
+
+\vspace{1mm}
+\scriptsize
+Lexemas: $q_1$: \texttt{=} (ASSIGNMENT); $q_2$: \texttt{==}; $q_4$: \texttt{!=}; $q_5$: \texttt{<}; $q_6$: \texttt{<=}; $q_7$: \texttt{>}; $q_8$: \texttt{>=}
+(RELATIONAL). $q_3$ (\texttt{!} sozinho) \textbf{não é final} $\Rightarrow$ erro léxico. As demais transições vão ao poço $q_d$.\\[2pt]
+\textbf{Maximal munch:} \texttt{>=} é um token só; \texttt{=<} vira \texttt{=} e \texttt{<}.
+\end{frame}
+
+
+
+
+\begin{frame}{5. Minimização: método do preenchimento de tabela}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{block}{Algoritmo}
+\small
+\begin{enumerate}
+  \item Remover estados \textbf{inalcançáveis}.
+  \item \textbf{Rodada 0:} marcar todo par $(p,q)$ com um final e outro não final.
+  \item \textbf{Rodada $k$:} marcar $(p,q)$ se existe $a\in\Sigma$ com $(\delta(p,a),\delta(q,a))$ já marcado.
+  \item Repetir até estabilizar; pares \textbf{não marcados} são equivalentes e são fundidos.
+\end{enumerate}
+\end{block}
+\small Uma \textbf{cadeia distinguidora} leva um estado a final e o outro a não final.
+\end{column}
+\begin{column}{0.52\textwidth}
+\textbf{\color{rtOrange}Exemplo: $M_{\text{NUM}}$ (5 estados)}\\
+\scriptsize $F=\{q_1,q_3\}$
+\begin{tabular}{@{}cp{3.1cm}p{2.2cm}@{}}
+\toprule
+\textbf{Rod.} & \textbf{Pares marcados} & \textbf{Motivo}\\\midrule
+0 & $(q_0,q_1)$ $(q_0,q_3)$ $(q_1,q_2)$ $(q_1,q_d)$ $(q_2,q_3)$ $(q_3,q_d)$ & final $\times$ não final\\
+1 & $(q_0,q_d)$ $(q_2,q_d)$ & com $D$ vão a $(q_1,q_d)$ e $(q_3,q_d)$\\
+2 & $(q_1,q_3)$ & com $.$ vai a $(q_2,q_d)$\\
+3 & $(q_0,q_2)$ & com $D$ vai a $(q_1,q_3)$\\
+\bottomrule
+\end{tabular}
+\vspace{1mm}
+
+\small Os 10 pares ficam marcados $\Rightarrow$ \textbf{nenhuma fusão}: já é mínimo.
+Distinguidoras: $(q_1,q_3)$ por \texttt{.0}; $(q_0,q_2)$ por \texttt{0.0}.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{5. Minimização de $M_{\text{OP}}$: de 10 para 5 estados}
+\begin{columns}[T]
+\begin{column}{0.45\textwidth}
+\small
+Finais: $\{q_1,q_2,q_4,q_5,q_6,q_7,q_8\}$; não finais: $\{q_0,q_3,q_d\}$.\\[2mm]
+\scriptsize
+\begin{tabular}{@{}cp{3.9cm}@{}}
+\toprule
+\textbf{Rod.} & \textbf{Pares marcados}\\\midrule
+0 & 21 pares (7 finais $\times$ 3 não finais)\\
+1 & $(q_0,q_3)$ com $<$; $(q_0,q_d),(q_3,q_d)$ com $=$; 12 pares entre $A$ e $B$ com $=$\\
+2 & nenhum: \textbf{estabilizou}\\
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+\small Classes de equivalência:\\
+$I=\{q_0\}$, \ $A=\{q_1,q_5,q_7\}$,\\
+$B=\{q_2,q_4,q_6,q_8\}$, \ $N=\{q_3\}$, \ $P=\{q_d\}$
+\end{column}
+\begin{column}{0.53\textwidth}
+\centering
+\begin{tikzpicture}[node distance=1.9cm, auto]
+  \node[state, initial] (I) {$I$};
+  \node[state, accepting, right=of I] (A) {$A$};
+  \node[state, accepting, right=of A] (B) {$B$};
+  \node[state, below=1.2cm of A] (N) {$N$};
+  \path[->]
+    (I) edge node[lbl,above] {$=,<,>$} (A)
+    (A) edge node[lbl,above] {$=$} (B)
+    (I) edge[bend right=25] node[lbl,below left] {$!$} (N)
+    (N) edge[bend right=25] node[lbl,below right] {$=$} (B);
+\end{tikzpicture}
+
+\scriptsize
+$M_{\text{OP}}^{\min}=(\{I,A,B,N,P\},\{=,!,<,>\},\delta',I,\{A,B\})$\\
+Demais transições vão ao poço $P$.
+\end{column}
+\end{columns}
+\vspace{1mm}
+\begin{alertblock}{Atenção}
+\scriptsize O mínimo preserva a \emph{linguagem}, mas $A$ mistura \texttt{=}, \texttt{<}, \texttt{>}: por isso o Scanner classifica pelo \textbf{lexema}
+(\texttt{=}$\to$ASSIGNMENT; demais $\to$RELATIONAL). Se a categoria saísse só do estado, seriam 6 estados.
+\end{alertblock}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{6. Implementação: tabelas de transição em Python}
+\begin{columns}[T]
+\begin{column}{0.64\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+# automata.py -- cada AFD e um dicionario
+# {(estado, classe_do_simbolo): proximo_estado}
+ESTADO_D = -1                       # estado poco
+
+# IDENTIFIER: F = {1}   ER: (L|_)(L|D|_)*
+DELTA_ID = {(0,'L'):1, (0,'_'):1,
+            (1,'L'):1, (1,'D'):1, (1,'_'):1}
+
+# Numeros: F = {1, 3}   (1 = INTEGER, 3 = FLOAT)
+DELTA_NUM = {(0,'D'):1, (1,'D'):1, (1,'.'):2,
+             (2,'D'):3, (3,'D'):3, (0,'.'):ESTADO_D}
+
+# Atribuicao e relacionais: F = {1, 2}
+DELTA_OP = {(0,'='):1, (0,'!'):3, (0,'<'):1, (0,'>'):1,
+            (1,'='):2, (3,'='):2}
+\end{lstlisting}
+\end{column}
+\begin{column}{0.33\textwidth}
+\small
+\begin{itemize}
+  \item $\delta$ é \textbf{parcial} no código: transição ausente = rejeição (equivale ao poço).
+  \item \texttt{classe\_simbolo(c)} converte o caractere em sua classe: \texttt{'L'}, \texttt{'D'}, \texttt{'\_'}, \texttt{'.'} ou o próprio símbolo.
+  \item Caractere fora de $\Sigma$ $\Rightarrow$ \texttt{None} $\Rightarrow$ erro léxico.
+  \item \texttt{DELTA\_OP} é a versão simplificada (4 estados) do $M_{\text{OP}}$ formal: ela
+        já usa a ideia da minimização.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{6. O motor: \texttt{simular\_afd} e \emph{maximal munch}}
+\begin{columns}[T]
+\begin{column}{0.62\textwidth}
+\begin{lstlisting}
+def simular_afd(cursor, delta, finais):
+    estado = 0
+    ultimo = None                  # snapshot do ultimo final
+    while not cursor.fim():
+        c = cursor.peek()
+        col = classe_simbolo(c)
+        if col is None or (estado, col) not in delta:
+            break                  # sem transicao: para
+        cursor.avancar()
+        estado = delta[(estado, col)]
+        if estado in finais:
+            ultimo = cursor.salvar()   # (pos, linha, coluna)
+        if estado == ESTADO_D:
+            break
+    return ultimo
+\end{lstlisting}
+\end{column}
+\begin{column}{0.36\textwidth}
+\small
+\textbf{Como funciona}
+\begin{enumerate}
+  \item Parte de $q_0$ e consome \emph{um caractere por vez}.
+  \item A cada estado final, \textbf{guarda} a posição.
+  \item Ao travar, o chamador \textbf{restaura} o cursor ao último final: sai o \textbf{maior prefixo aceito}.
+\end{enumerate}
+\scriptsize Exemplo: em \texttt{5.} o AFD para em $q_2$ (não final); o cursor volta a $q_1$ e emite INTEGER \texttt{5}.\\[2pt]
+Custo: $O(n)$ no tamanho do texto.
+\end{column}
+\end{columns}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{7. Demonstração do Scanner}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\textbf{\color{rtOrange}Entrada}
+\begin{lstlisting}
+queijo x = 3 + 4 * 2;
+guinchar(x);
+\end{lstlisting}
+\textbf{\color{rtOrange}Saída do Scanner}\\
+\scriptsize
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\# & Categoria & Lexema & Pos.\\\midrule
+1 & KEYWORD & \texttt{queijo} & L1:C1\\
+2 & IDENTIFIER & \texttt{x} & L1:C8\\
+3 & ASSIGNMENT & \texttt{=} & L1:C10\\
+4 & INTEGER & \texttt{3} & L1:C12\\
+5 & ARITHMETIC & \texttt{+} & L1:C14\\
+6 & INTEGER & \texttt{4} & L1:C16\\
+7 & ARITHMETIC & \texttt{*} & L1:C18\\
+8 & INTEGER & \texttt{2} & L1:C20\\
+9 & DELIMITER & \texttt{;} & L1:C21\\
+10 & KEYWORD & \texttt{guinchar} & L2:C1\\
+\multicolumn{4}{c}{\dots}\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.50\textwidth}
+\textbf{\color{rtOrange}Casos de erro tratados}\\
+\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Entrada} & \textbf{Resultado}\\\midrule
+\texttt{123abc} & \textbf{um} erro (consome tudo)\\
+\texttt{.5} & erro no ponto + INTEGER \texttt{5}\\
+\texttt{!} sozinho & erro (use \texttt{!=})\\
+\texttt{@} & erro: fora do alfabeto\\
+\texttt{"abc} & erro: string sem fechamento\\
+\texttt{\#foo} & erro na diretiva\\
+\texttt{Farejar} & IDENTIFIER (maiúscula importa)\\
+\texttt{>=}, \texttt{=<} & \texttt{>=}; \texttt{=} e \texttt{<}\\
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+\small
+O erro léxico \textbf{não interrompe} a varredura: o Scanner registra e continua.
+O \texttt{parse()} só então levanta \texttt{RathyonLexicalError}.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{7. Resultados e conclusão}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Testes}
+\footnotesize
+\begin{itemize}
+  \item \textbf{39 testes} automatizados, todos passam
+  \item \textbf{21 programas} \texttt{.ra}: 14 funcionam, 7 \textbf{devem falhar} de propósito
+\end{itemize}
+\end{block}
+\begin{block}{Benchmark do Scanner}
+\scriptsize\centering
+\begin{tabular}{rrr}
+\toprule
+\textbf{Linhas} & \textbf{Caracteres} & \textbf{Tempo}\\\midrule
+600 & 24\,249 & 0,055 s\\
+3\,000 & 123\,449 & 0,252 s\\
+6\,000 & 252\,449 & 0,450 s\\
+\bottomrule
+\end{tabular}
+
+\footnotesize 10$\times$ mais linhas $\approx$ 8$\times$ mais tempo: $O(n)$.
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{Conclusão}
+\footnotesize
+\begin{itemize}
+  \item Scanner \textbf{formalizado}: tuplas, ERs e gramáticas regulares
+  \item AFDs \textbf{desenhados} em TikZ e \textbf{minimizados} passo a passo
+  \item Implementação fiel aos autômatos, sem \texttt{re}
+  \item Integrado a Parser e Executor
+\end{itemize}
+\end{block}
+\begin{block}{Limitações}
+\footnotesize
+\begin{itemize}
+  \item Identificadores só ASCII; sem literal negativo
+  \item Decisões D03/D04 das diretivas em aberto
+\end{itemize}
+\end{block}
+\centering\large\color{rtBrown}\textbf{Obrigado! Perguntas?}
+\end{column}
+\end{columns}
+\end{frame}
+
+\appendix
+\renewcommand{\quem}{Apêndice}
+
+
+\begin{frame}{Apêndice B. Tabelas $\delta$ de $M_{\text{ID}}$ e $M_{\text{NUM}}$}
+\centering\small
+\begin{tabular}{@{}c|ccc@{}}
+$\delta_{\text{ID}}$ & $L$ & $D$ & $\_$\\\hline
+$\to q_0$ & $q_1$ & $q_d$ & $q_1$\\
+$*q_1$ & $q_1$ & $q_1$ & $q_1$\\
+$q_d$ & $q_d$ & $q_d$ & $q_d$
+\end{tabular}
+\qquad
+\begin{tabular}{@{}c|cc|l@{}}
+$\delta_{\text{NUM}}$ & $D$ & $.$ & Categoria\\\hline
+$\to q_0$ & $q_1$ & $q_d$ & ---\\
+$*q_1$ & $q_1$ & $q_2$ & INTEGER\\
+$q_2$ & $q_3$ & $q_d$ & ---\\
+$*q_3$ & $q_3$ & $q_d$ & FLOAT\\
+$q_d$ & $q_d$ & $q_d$ & ---
+\end{tabular}
+
+\vspace{4mm}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Entrada} & \textbf{Percurso} & \textbf{Resultado}\\\midrule
+\texttt{.5} & $q_0\xrightarrow{.}q_d$ & erro no ponto + INTEGER \texttt{5}\\
+\texttt{9.8.7} & $q_0\to q_1\to q_2\to q_3\xrightarrow{.}q_d$ & FLOAT \texttt{9.8}, erro, INTEGER \texttt{7}\\
+\texttt{nota1} & $q_0\to q_1\to q_1\to q_1\to q_1\to q_1$ & IDENTIFIER\\
+\texttt{farejares} & lê tudo em $q_1$; lexema $\notin K$ & IDENTIFIER (e \texttt{farejar} $\in K$: KEYWORD)\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Apêndice C. AFDs de aritméticos, delimitadores, diretivas e comentários}
+\begin{columns}[T]
+\begin{column}{0.30\textwidth}
+\textbf{\color{rtOrange}Aritméticos / delimitadores}\\[1mm]
+\centering
+\begin{tikzpicture}[node distance=0.9cm, auto]
+  \node[state, initial] (a0) {$q_0$};
+  \node[state, accepting, right=of a0] (af) {$q_f$};
+  \path[->] (a0) edge node[lbl,above] {$c\in\Sigma$} (af);
+\end{tikzpicture}\\[1mm]
+\scriptsize $\Sigma=\{+,-,*,/\}$ ou\\ $\{(,),\{,\},[,],;,\,,.\}$
+\end{column}
+\begin{column}{0.33\textwidth}
+\textbf{\color{rtOrange}$M_{\text{DIR}}$: diretivas \texttt{\#}}\\[1mm]
+\centering
+\begin{tikzpicture}[node distance=0.8cm, auto]
+  \node[state, initial] (d0) {$q_0$};
+  \node[state, right=of d0] (d1) {$q_1$};
+  \node[state, accepting, right=of d1] (d2) {$q_2$};
+  \path[->]
+    (d0) edge node[lbl,above] {\#} (d1)
+    (d1) edge node[lbl,above] {$L,\_$} (d2)
+    (d2) edge[loop above] node[lbl] {$L,\_$} (d2);
+\end{tikzpicture}\\[1mm]
+\scriptsize Palavra $\in\{\texttt{tunel},\texttt{toca},\texttt{vaparatunel}\}$
+\end{column}
+\begin{column}{0.33\textwidth}
+\textbf{\color{rtOrange}$M_{\text{COM}}$: comentário \texttt{//}}\\[1mm]
+\centering
+\begin{tikzpicture}[node distance=0.8cm, auto]
+  \node[state, initial] (c0) {$q_0$};
+  \node[state, right=of c0] (c1) {$q_1$};
+  \node[state, accepting, right=of c1] (c2) {$q_2$};
+  \path[->]
+    (c0) edge node[lbl,above] {/} (c1)
+    (c1) edge node[lbl,above] {/} (c2)
+    (c2) edge[loop above] node[lbl] {$\neq\backslash n$} (c2);
+\end{tikzpicture}\\[1mm]
+\scriptsize Descartado: sem token, sem erro
+\end{column}
+\end{columns}
+\vspace{2mm}
+\begin{block}{Prioridade do \texttt{//} sobre o operador \texttt{/}}
+\small \texttt{//} é um casamento mais longo, então \texttt{a / b} é divisão, \texttt{a // b} é comentário e
+\texttt{a / / b} são dois operadores. Por isso \texttt{x = 4 // 2;} descarta o \texttt{;} (não existe divisão inteira).
+\end{block}
+\end{frame}
+
+\begin{frame}{Apêndice D. Resultado da minimização}
+\centering
+\small
+\begin{tabular}{@{}lccl@{}}
+\toprule
+\textbf{AFD} & \textbf{Estados originais} & \textbf{Estados no mínimo} & \textbf{Observação}\\\midrule
+IDENTIFIER & 3 & 3 & já mínimo\\
+INTEGER & 3 & \textbf{2} & $q_d$ inalcançável removido\\
+FLOAT & 5 & 5 & já mínimo\\
+Números combinados & 5 & 5 & já mínimo\\
+Atribuição e relacionais & 10 & \textbf{5} & fusão de $A$ e $B$; categoria pelo lexema\\
+Aritméticos & 3 & 3 & já mínimo\\
+Delimitadores & 3 & 3 & já mínimo\\
+$M_{\text{DIR}}$, $M_{\text{COM}}$ & 4 & 4 & já mínimos\\
+$M_{\text{NOME}}$ & 3 & 3 & já mínimo\\
+\bottomrule
+\end{tabular}
+
+\vspace{3mm}
+\begin{block}{Conclusão da etapa}
+\small Só dois autômatos puderam ser reduzidos; os demais já nasceram mínimos. A minimização também
+\textbf{corrigiu} uma afirmação do relatório inicial: o modelo de 3 estados do INTEGER não era mínimo.
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Apêndice E. Reconhecedores e laço principal do Scanner}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{lstlisting}
+def reconhecer_identificador(cursor, K):
+    inicio = cursor.salvar()
+    ult, _ = simular_afd(cursor, DELTA_ID, F_ID)
+    cursor.restaurar(ult)
+    lexema = cursor.texto[inicio[0]:cursor.pos]
+    cat = (KEYWORD if lexema in K
+           else IDENTIFIER)
+    return Token(cat, lexema, inicio[1], inicio[2])
+\end{lstlisting}
+\scriptsize Palavra inteira pelo AFD, depois consulta $K$: \texttt{farejar}\,$\to$\,KEYWORD, \texttt{farejares}\,$\to$\,IDENTIFIER.
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{lstlisting}
+# lexer.py -- Scanner.scan()
+while not cursor.fim():
+    c = cursor.peek()
+    if c in SEPARADORES:            # espaco, tab, \n
+        cursor.avancar(); continue
+    if texto.startswith("//", cursor.pos):
+        ... ate o fim da linha ...  # comentario
+        continue
+    item = reconhecer_qualquer(cursor, K)
+    if item is None:                # fora de Sigma
+        erros.append(ErroLexico(...)); cursor.avancar()
+    elif isinstance(item, Token):
+        tokens.append(item)
+    else:
+        erros.append(item)          # erro nao para a leitura
+\end{lstlisting}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Apêndice F. Limitações e trabalhos futuros}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Limitações assumidas}
+\small
+\begin{itemize}
+  \item Identificadores só com letras ASCII (sem acento)
+  \item Sem literal negativo nem divisão inteira (\texttt{//} é comentário)
+  \item Decisões D03/D04 sobre diretivas (token e resto da linha) ainda em aberto
+  \item Erros de execução sem linha/coluna (a AST não guarda posição)
+\end{itemize}
+\end{block}
+\begin{block}{Trabalhos futuros}
+\small
+\begin{itemize}
+  \item Posição dentro de cada nó da AST
+  \item Operadores lógicos e resto da divisão
+  \item REPL usando o interpretador próprio
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Conclusão}
+\small
+\begin{itemize}
+  \item Scanner \textbf{formalizado} com tuplas $M=(Q,\Sigma,\delta,q_0,F)$, ERs e gramáticas regulares
+  \item AFDs \textbf{desenhados} em TikZ e \textbf{minimizados} com demonstração passo a passo
+  \item Implementação \textbf{fiel} aos autômatos: simulação explícita, sem \texttt{re}
+  \item Integrado a Parser e Executor, formando uma linguagem funcional com 39 testes
+\end{itemize}
+\end{block}
+\centering\large\color{rtBrown}\textbf{Obrigado! Perguntas?}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Apêndice G. Tabela $\delta$ completa de $M_{\text{OP}}$ (10 estados)}
+\centering
+\small
+\begin{tabular}{@{}l|cccc|l@{}}
+\toprule
+$\delta$ & \texttt{=} & \texttt{!} & \texttt{<} & \texttt{>} & Categoria\\\midrule
+$\to q_0$ & $q_1$ & $q_3$ & $q_5$ & $q_7$ & ---\\
+$*q_1$ & $q_2$ & $q_d$ & $q_d$ & $q_d$ & ASSIGNMENT\\
+$*q_2$ & $q_d$ & $q_d$ & $q_d$ & $q_d$ & RELATIONAL (\texttt{==})\\
+$q_3$ & $q_4$ & $q_d$ & $q_d$ & $q_d$ & não aceita (falta \texttt{=})\\
+$*q_4$ & $q_d$ & $q_d$ & $q_d$ & $q_d$ & RELATIONAL (\texttt{!=})\\
+$*q_5$ & $q_6$ & $q_d$ & $q_d$ & $q_d$ & RELATIONAL (\texttt{<})\\
+$*q_6$ & $q_d$ & $q_d$ & $q_d$ & $q_d$ & RELATIONAL (\texttt{<=})\\
+$*q_7$ & $q_8$ & $q_d$ & $q_d$ & $q_d$ & RELATIONAL (\texttt{>})\\
+$*q_8$ & $q_d$ & $q_d$ & $q_d$ & $q_d$ & RELATIONAL (\texttt{>=})\\
+$q_d$ & $q_d$ & $q_d$ & $q_d$ & $q_d$ & não aceita\\
+\bottomrule
+\end{tabular}
+
+\vspace{3mm}
+\small Mínimo $M_{\text{OP}}^{\min}$: \quad
+\begin{tabular}{@{}l|cccc@{}}
+$\delta'$ & \texttt{=} & \texttt{!} & \texttt{<} & \texttt{>}\\\hline
+$\to I$ & $A$ & $N$ & $A$ & $A$\\
+$*A$ & $B$ & $P$ & $P$ & $P$\\
+$*B$ & $P$ & $P$ & $P$ & $P$\\
+$N$ & $B$ & $P$ & $P$ & $P$\\
+$P$ & $P$ & $P$ & $P$ & $P$
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Apêndice H. Perguntas prováveis}
+\small
+\textbf{O Scanner usa expressões regulares do Python?} Não. Simula AFDs com tabelas e a função \texttt{simular\_afd}; as ERs só formalizam os padrões.\\[3pt]
+\textbf{O que é \emph{maximal munch}?} Emitir o maior prefixo aceito: \texttt{>=} é um token, não \texttt{>} e \texttt{=}. Guarda-se o último estado final e restaura-se o cursor.\\[3pt]
+\textbf{Por que \texttt{123abc} dá um erro só?} Regra da especificação: letra ou \texttt{\_} colado a um número consome a sequência toda em um único erro.\\[3pt]
+\textbf{Por que minimizar?} Para provar que cada AFD tem o menor número de estados que reconhece a mesma linguagem; só $M_{\text{OP}}$ (10$\to$5) e INTEGER (3$\to$2) mudaram.\\[3pt]
+\textbf{Qual a complexidade?} Linear, $O(n)$: cada caractere é consumido uma vez; o retrocesso é de poucos caracteres.\\[3pt]
+\textbf{Como se diferencia INTEGER de FLOAT?} Pelo estado final: $q_1$ (só dígitos) $\Rightarrow$ INTEGER; $q_3$ (dígitos, ponto, dígitos) $\Rightarrow$ FLOAT.
+\end{frame}
+
+\end{document}
