@@ -29,7 +29,7 @@ Onde:
 - R: conjunto de regras de produção.
 - S: símbolo inicial da gramática.
 
-As produções seguem o padrão de uma gramática regular à direita.
+As produções seguem o padrão de uma gramática regular à direita. Nas derivações, `⇒` aplica uma produção. A linha marcada com `↳` mostra a letra ou o dígito escolhido nesse mesmo passo.
 
 ## 3. Gramática de identificadores
 
@@ -78,19 +78,19 @@ Exemplo de identificador rejeitado:
 
 S_ID ⇒ L A
 
-⇒ r A
+↳ r A
 
 ⇒ r L A
 
-⇒ r a A
+↳ r a A
 
 ⇒ r a L A
 
-⇒ r a t A
+↳ r a t A
 
 ⇒ r a t L A
 
-⇒ r a t o A
+↳ r a t o A
 
 ⇒ r a t o
 
@@ -102,23 +102,23 @@ S_ID ⇒ _ A
 
 ⇒ _ L A
 
-⇒ _ r A
+↳ _ r A
 
 ⇒ _ r L A
 
-⇒ _ r a A
+↳ _ r a A
 
 ⇒ _ r a L A
 
-⇒ _ r a t A
+↳ _ r a t A
 
 ⇒ _ r a t L A
 
-⇒ _ r a t o A
+↳ _ r a t o A
 
 ⇒ _ r a t o D A
 
-⇒ _ r a t o 1 A
+↳ _ r a t o 1 A
 
 ⇒ _ r a t o 1
 
@@ -175,15 +175,15 @@ Exemplo rejeitado:
 
 S_INT ⇒ D A
 
-⇒ 0 A
+↳ 0 A
 
 ⇒ 0 D A
 
-⇒ 00 A
+↳ 00 A
 
 ⇒ 00 D A
 
-⇒ 007 A
+↳ 007 A
 
 ⇒ 007
 
@@ -193,15 +193,15 @@ Resultado: INTEGER.
 
 S_INT ⇒ D A
 
-⇒ 1 A
+↳ 1 A
 
 ⇒ 1 D A
 
-⇒ 12 A
+↳ 12 A
 
 ⇒ 12 D A
 
-⇒ 123 A
+↳ 123 A
 
 ⇒ 123
 
@@ -263,17 +263,17 @@ Exemplos rejeitados:
 
 S_FLOAT ⇒ D A
 
-⇒ 3 A
+↳ 3 A
 
 ⇒ 3 . B
 
 ⇒ 3 . D C
 
-⇒ 3 . 1 C
+↳ 3 . 1 C
 
 ⇒ 3 . 1 D C
 
-⇒ 3 . 14 C
+↳ 3 . 14 C
 
 ⇒ 3 . 14
 
@@ -283,17 +283,17 @@ Resultado: FLOAT.
 
 S_FLOAT ⇒ D A
 
-⇒ 1 A
+↳ 1 A
 
 ⇒ 1 D A
 
-⇒ 10 A
+↳ 10 A
 
 ⇒ 10 . B
 
 ⇒ 10 . D C
 
-⇒ 10 . 5 C
+↳ 10 . 5 C
 
 ⇒ 10 . 5
 

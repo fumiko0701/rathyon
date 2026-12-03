@@ -70,17 +70,13 @@ O componente responsável por essa atividade é chamado de analisador léxico ou
 
 Token é a classificação atribuída a uma unidade reconhecida durante a análise léxica. Já o lexema corresponde à sequência de caracteres presentes no código-fonte que representa determinado token.
 
-Por exemplo, considerando a instrução:
+Considere a declaração abaixo.
 
-```text
-roer queijo = 18;
+```rathyon
+queijo idade = 18;
 ```
 
-Na proposta, a instrução acima seria dividida nos lexemas `roer`, `queijo`, `=`, `18` e `;`, cada um associado à sua categoria léxica.
-
-```text
-roer queijo = 18;
-```
+O Scanner separa `queijo` (palavra reservada), `idade` (identificador), `=` (atribuição), `18` (inteiro) e `;` (delimitador).
 
 ### 3.3 Expressões regulares
 
@@ -142,7 +138,7 @@ A lógica de gerenciamento de regiões e da diretiva `#vaparatunel` foi unificad
 
 Por fim, o gerenciamento de escopos de funções e eventos passou a utilizar um único mecanismo, padronizando o controle do contexto de execução.
 
-Essas modificações contribuíram para simplificar a estrutura interna dos módulos, reduzir a duplicação de código e tornar a implementação mais organizada e eficiente.
+O benchmark registra os tempos da versão testada para diferentes tamanhos de entrada. Uma comparação de desempenho entre versões exige repetir o teste nas mesmas condições.
 
 ### 5.5 Tratamento de erros léxicos
 
@@ -150,27 +146,61 @@ Quando encontra caracteres fora do alfabeto definido, o Scanner registra erros c
 
 ## 6. Diagramas dos autômatos
 
-As tabelas de transição e simulações dos modelos propostos estão em [AUTOMATA.md](AUTOMATA.md).
+q₀ é o estado inicial. `L` representa uma letra e `D`, um dígito. As tabelas completas, incluindo as de diretivas e comentários, estão em [AUTOMATA.md](AUTOMATA.md).
 
 ### 6.1 AFD de identificadores
 
-O modelo e as simulações estão em [AUTOMATA.md](AUTOMATA.md).
+```mermaid
+flowchart LR
+    q0((q₀)) -->|"L ou _"| q1(((q₁)))
+    q1 -->|"L, D ou _"| q1
+```
+
+Em `rato1`, `r` leva de q₀ a q₁. As demais letras e o dígito mantêm o AFD em q₁, estado final. O Scanner consulta a lista de palavras reservadas e classifica `rato1` como identificador.
 
 ### 6.2 AFD de números
 
-O modelo e as simulações estão em [AUTOMATA.md](AUTOMATA.md).
+```mermaid
+flowchart LR
+    q0((q₀)) -->|D| q1(((q₁)))
+    q1 -->|D| q1
+    q1 -->|"."| q2((q₂))
+    q2 -->|D| q3(((q₃)))
+    q3 -->|D| q3
+```
+
+`3` termina em q₁ (inteiro). Em `3.14`, o ponto leva a q₂, `1` leva a q₃ e `4` mantém q₃ (decimal). Em `5.`, o último estado final é q₁. O Scanner emite `5` e aponta erro no ponto.
 
 ### 6.3 AFD de operadores relacionais e atribuição
 
-Os modelos e as simulações estão em [AUTOMATA.md](AUTOMATA.md).
+| Primeiro sinal | Estado alcançado | Se vier `=` em seguida |
+| --- | --- | --- |
+| `=` | q₁ aceita atribuição | q₂ aceita `==` |
+| `!` | q₃ aguarda `=` | q₄ aceita `!=` |
+| `<` | q₅ aceita `<` | q₆ aceita `<=` |
+| `>` | q₇ aceita `>` | q₈ aceita `>=` |
+
+Em `>=`, o AFD passa de q₀ a q₇ e depois a q₈. O Scanner emite um único operador de comparação.
 
 ### 6.4 AFDs de operadores aritméticos e delimitadores
 
-Os modelos e as simulações estão em [AUTOMATA.md](AUTOMATA.md).
+| AFD | Símbolos que levam de q₀ ao estado final qf |
+| --- | --- |
+| Aritméticos | `+` `-` `*` `/` |
+| Delimitadores | `(` `)` `{` `}` `[` `]` `;` `,` `.` |
+
+Em `a / b;`, `/` é um operador e `;` é um delimitador. `//` abre comentário. O ponto é delimitador antes de letra ou `_`, como em `math.sqrt`.
 
 ## 7. Testes e resultados
 
-O projeto contém testes automatizados para o Scanner e o Parser, além de testes de integração. Eles verificam o reconhecimento de tokens, a formação da árvore e a execução do programa.
+Com Python 3.10 ou superior, copie `tests/` e `t/` da [branch `utils`](https://github.com/fumiko0701/rathyon/tree/utils) para a raiz da `main`, ao lado de `rathyon.py`. Nessa pasta, execute
+
+```powershell
+python -m unittest discover -s tests
+python rathyon.py t/teste_comentarios.ra
+```
+
+O segundo comando imprime `10`, `5.0` e `Isso // faz parte do texto`, em linhas separadas. Na versão 0.2.3, os 39 testes automatizados passaram. Dos 22 programas da pasta `t/`, 15 terminaram normalmente e sete produziram os erros previstos no [guia de testes](https://github.com/fumiko0701/rathyon/blob/utils/t/README_TESTES.md).
 
 ## 8. Conclusão
 

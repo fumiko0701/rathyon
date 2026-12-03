@@ -30,7 +30,7 @@ As diretivas de região (`#tunel`, `#toca`, `#vaparatunel`) estão formalizadas 
 | Nome de região (M_NOME) | {p₀, p₁, q_d} | L ∪ D ∪ {_, espaço, tab} | {p₁} |
 | Comentário de linha (M_COM) | {q₀, q₁, q₂, q_d} | todo caractere, com `/` e `\n` separados | {q₂} |
 
-O estado inicial é sempre q₀.
+M_NOME começa em p₀. Os demais modelos começam em q₀.
 
 ## 3. Identificadores e números (T04)
 
@@ -88,7 +88,7 @@ q₁ e q₃ são distinguíveis pela cadeia `.0` (seção 5.2), então a categor
 
 ### 3.4 Simulações
 
-Os resultados abaixo seguem o scanner (maximal munch e regras 6 a 8 da especificação).
+Os resultados seguem o maior casamento e os casos da [seção 5 da especificação](SPECIFICATIONS.md#5-regras-confirmadas-no-documento-base).
 
 | Entrada | Percurso | Resultado |
 |---|---|---|
@@ -103,13 +103,13 @@ Os resultados abaixo seguem o scanner (maximal munch e regras 6 a 8 da especific
 | `5.abc` | q₀ -5→ q₁; o `.` seguido de letra vira delimitador | INTEGER `5`, DELIMITER `.`, IDENTIFIER `abc` |
 | `.5` | q₀ -.→ q_d | erro em `.` + INTEGER `5` |
 | `9.8.7` | q₀ -9→ q₁ -.→ q₂ -8→ q₃ -.→ q_d | FLOAT `9.8` + erro em `.` + INTEGER `7` |
-| `123abc` | q₀ -1→ q₁ -2→ q₁ -3→ q₁, `a` ∉ Σ | erro único (regra 6) |
+| `123abc` | q₀ -1→ q₁ -2→ q₁ -3→ q₁, `a` ∉ Σ | erro único no número malformado |
 
 Em `5.`, o scanner volta ao último estado final (q₁) e emite `5`. Em `9.8.7`, volta a q₃ e emite `9.8`.
 
-`123abc` é a única linha que **não** vem só do AFD: ele aceitaria `123` e o scanner leria `abc` como identificador. O erro único é a regra 6 da especificação (letra ou `_` colado a um número), que é controle do scanner.
+O Scanner consulta K para classificar `refarejar`, observa a letra depois do ponto em `5.abc` e consome `123abc` inteiro ao detectar a letra junto ao número.
 
-Conferência com a especificação (seção 7, base do T11): sem divergências. **Reconferir contra o arquivo final de casos do T11.**
+A conferência final da T11 está registrada nas pendências.
 
 ### 3.5 Palavras reservadas (conjunto K)
 
@@ -207,7 +207,7 @@ No último caso, o erro em `!` não descarta o `+`.
 
 ### 4.5 Diretivas de região
 
-Formas: `#tunel nome` (abre região), `#toca` (fecha) e `#vaparatunel nome` (salta). O Scanner as reconhece em três etapas, cada uma um AFD simples.
+Formas: `#tunel nome` (abre região), `#toca` (fecha) e `#vaparatunel nome` (salta). O Scanner lê a diretiva, procura um nome apenas em `#tunel` e `#vaparatunel` e descarta o restante da linha.
 
 **Etapa 1: palavra da diretiva (M_DIR).** Lê `#` e a maior sequência de letras ou `_` que vem depois. Σ = {#} ∪ L ∪ {_}, F = {q₂}.
 
@@ -216,9 +216,9 @@ Formas: `#tunel nome` (abre região), `#toca` (fecha) e `#vaparatunel nome` (sal
 | → q₀ | q₁ | q_d | q_d | Nada lido |
 | q₁ | q_d | q₂ | q₂ | `#` lido |
 | * q₂ | q_d | q₂ | q₂ | Palavra lida |
-| q_d | q_d | q_d | q_d | Sem palavra (`#` seguido de espaço, dígito ou símbolo) |
+| q_d | q_d | q_d | q_d | Estado poço para transições no alfabeto de M_DIR |
 
-A palavra lida é consultada no conjunto `D = {tunel, toca, vaparatunel}`, como o conjunto K das palavras reservadas. Se `palavra ∈ D`, segue a etapa 2; se não, o Scanner reporta erro no `#` e recomeça logo depois dele (`#foo` gera erro e depois IDENTIFIER `foo`).
+A palavra deve pertencer a `DIR = {tunel, toca, vaparatunel}`. `tunel` e `vaparatunel` seguem para a etapa 2. `toca` segue para a etapa 3. Uma palavra desconhecida gera erro no `#` e a leitura recomeça logo depois (`#foo` gera erro e depois IDENTIFIER `foo`).
 
 **Etapa 2: nome da região (M_NOME), só após `tunel` e `vaparatunel`.** Pula espaços e tabs e lê letras, dígitos ou `_`. Σ = L ∪ D ∪ {_, espaço, tab}, F = {p₁}.
 
@@ -244,13 +244,13 @@ Se o nome ficar vazio (p₀ não é final), é erro: `'#tunel' sem nome`.
 
 | Entrada | Percurso | Resultado |
 |---|---|---|
-| `#tunel inicio` | M_DIR: q₀ -#→ q₁ -t→ q₂ … -l→ q₂, `tunel` ∈ D. M_NOME: p₀ -espaço→ p₀ -i→ p₁ … -o→ p₁ | REGION_START `inicio` |
-| `#vaparatunel x` | M_DIR lê `vaparatunel` ∈ D. M_NOME: p₀ -espaço→ p₀ -x→ p₁ | GOTO_REGION `x` |
-| `#toca` | M_DIR lê `toca` ∈ D | REGION_END |
-| `#tunel` | M_DIR lê `tunel` ∈ D; M_NOME: p₀ não final | erro no `#`; depois IDENTIFIER `tunel` |
-| `#foo` | M_DIR lê `foo` ∉ D | erro no `#`; depois IDENTIFIER `foo` |
-| `# tunel a` | q₀ -#→ q₁ -espaço→ q_d | erro no `#`; depois IDENTIFIER `tunel` e `a` |
-| `#tocaX` | M_DIR lê `tocaX` ∉ D | erro no `#`; depois IDENTIFIER `tocaX` |
+| `#tunel inicio` | M_DIR: q₀ -#→ q₁ -t→ q₂ … -l→ q₂, `tunel` ∈ DIR. M_NOME: p₀ -espaço→ p₀ -i→ p₁ … -o→ p₁ | REGION_START `inicio` |
+| `#vaparatunel x` | M_DIR lê `vaparatunel` ∈ DIR. M_NOME: p₀ -espaço→ p₀ -x→ p₁ | GOTO_REGION `x` |
+| `#toca` | M_DIR lê `toca` ∈ DIR | REGION_END |
+| `#tunel` | M_DIR lê `tunel` ∈ DIR; M_NOME: p₀ não final | erro no `#`; depois IDENTIFIER `tunel` |
+| `#foo` | M_DIR lê `foo` ∉ DIR | erro no `#`; depois IDENTIFIER `foo` |
+| `# tunel a` | q₀ -#→ q₁. O espaço está fora de Σ e q₁ não é final | erro no `#`; depois IDENTIFIER `tunel` e `a` |
+| `#tocaX` | M_DIR lê `tocaX` ∉ DIR | erro no `#`; depois IDENTIFIER `tocaX` |
 
 **Comportamentos do código que a formalização revela** (decisões D03 e D04 da especificação):
 
@@ -411,4 +411,4 @@ Palavras reservadas não têm AFD próprio: o scanner lê o identificador comple
 - [ ] Reconferir a seção 3.4 contra os casos finais do T11.
 - [ ] Avisar o grupo da correção do INTEGER (2 estados).
 - [ ] Decidir D03 e D04 (token das diretivas e resto da linha) em SPECIFICATIONS.md.
-- [ ] Aprovar as 11 palavras acrescentadas depois das 13 do PDF (4 em D02 e 7 sem decisão registrada) e manter K igual em todos os documentos.
+- [ ] Registrar a decisão sobre as sete palavras que ainda aguardam aprovação. A D02 já aprovou as outras quatro.

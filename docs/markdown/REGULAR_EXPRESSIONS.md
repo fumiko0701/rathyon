@@ -12,12 +12,13 @@ Sejam:
 
 - `letra = a|b|…|z|A|B|…|Z`
 - `digito = 0|1|…|9`
+- `HEX`: dígito de `0` a `9` ou letra de `a` a `f` ou de `A` a `F`.
 
 Convenções:
 
 | Notação | Significado |
 |---|---|
-| `a|b` | União: a ou b |
+| `a\|b` | União: a ou b |
 | `ab` | Concatenação |
 | `a*` | Fecho de Kleene: zero ou mais repetições |
 | `a+` | Uma ou mais repetições, equivalente a `aa*` |
@@ -43,7 +44,7 @@ ASSIGNMENT = =
 
 DELIMITER = ( | ) | { | } | [ | ] | ; | , | .   (o ponto só se o próximo caractere for letra ou _)
 
-STRING = aspas_duplas (caractere imprimível, exceto aspas e barra_invertida | escape_JSON)* aspas_duplas
+STRING = aspas_duplas (caractere a partir de U+0020, exceto aspas e barra_invertida | escape_JSON)* aspas_duplas
 
 escape_JSON = \\ ( \" | \\ | / | b | f | n | r | t | u HEX HEX HEX HEX )
 
@@ -105,7 +106,7 @@ Reconhece o símbolo de atribuição `=`.
 
 ### 4.7 DELIMITER
 
-Reconhece um dos delimitadores: `(`, `)`, `{`, `}`, `[`, `]`, `;`, `,` ou `.` quando o caractere seguinte é letra ou `_` (acesso a módulo, como `math.sqrt`). O ponto seguido de dígito, espaço ou fim de texto não é delimitador e gera erro.
+Reconhece um dos delimitadores: `(`, `)`, `{`, `}`, `[`, `]`, `;`, `,` ou `.` quando o caractere seguinte é letra ou `_` (acesso a módulo, como `math.sqrt`). Se o ponto inicia um token, `.14` gera erro no ponto. Entre dígitos, como em `3.14`, ele faz parte do decimal.
 
 ### 4.8 KEYWORD
 
@@ -236,5 +237,5 @@ Este arquivo constitui o entregável Markdown da T02. A aprovação da especific
 
 ## 9. Referências
 
-- Especificação Léxica da Linguagem do Rato, versão 1.0 — seções 1, 2, 3, 6 e 7.
-- Escopo do Projeto Linguagem do Rato — tarefa T02: Formalizar expressões regulares
+- Especificação Léxica da Linguagem do Rato, versão 1.0 — seções 1, 2, 3, 6 e 7. As regras consultáveis no repositório estão em [SPECIFICATIONS.md](SPECIFICATIONS.md).
+- Escopo do Projeto Linguagem do Rato — tarefa T02, material de referência do grupo.

@@ -4,7 +4,7 @@
 - **Data:** 15/11/2026.
 - **Etapa:** em criação, antes do beta.
 - **Status:** aguardando validação do grupo.
-- **Fontes:** PDF *Especificação Léxica da Linguagem do Rato* (v1.0, rascunho) e T01 do documento de escopo.
+- **Fontes:** PDF *Especificação Léxica da Linguagem do Rato* (v1.0, rascunho) e T01 do documento de escopo. Os originais são materiais do grupo, sem endereço de consulta registrado.
 
 ## 1. Objetivo e status
 
@@ -18,10 +18,12 @@ Este arquivo contém apenas a T01. As regras seguem o PDF e têm status **PROPOS
 | --- | --- |
 | Letras `L` | `a` a `z` e `A` a `Z`, sem acento |
 | Dígitos `D` | `0` a `9` |
-| Símbolos | `+`, `-`, `*`, `/`, `=`, `!`, `<`, `>`, `(`, `)`, `{`, `}`, `[`, `]`, `;`, `,`, `.`, `_`, `#` |
+| Símbolos | `+`, `-`, `*`, `/`, `=`, `!`, `<`, `>`, `(`, `)`, `{`, `}`, `[`, `]`, `;`, `,`, `.`, `_`, `#`, `"` |
 | Separadores | Espaço, tabulação e quebra de linha (`\n`) |
 
-O alfabeto `Σ` reúne esses quatro grupos. Separadores não geram tokens. `!` isolado é erro. O `.` forma token sozinho (DELIMITER) quando vem logo antes de letra ou `_`, como em `math.sqrt`. Entre dígitos, compõe um `FLOAT`; nas demais posições, gera erro. `#` só é válido no início de uma diretiva de região (seção 3.1); em qualquer outro uso é erro. Strings usam aspas duplas e aceitam caracteres Unicode imprimíveis e escapes JSON na mesma linha.
+A tabela descreve os caracteres do código fora de strings e comentários. Separadores não geram tokens. `!` isolado é erro. O ponto entre dígitos faz parte de um `FLOAT`. No início de um token, `.` é delimitador se vier antes de letra ou `_`, como em `math.sqrt`. Nas demais posições, gera erro.
+
+Ao iniciar um token, `#` abre uma diretiva de região (seção 3.1). Em `guinchar("#"); // #`, o primeiro `#` faz parte da string e o segundo fica no comentário. Strings usam aspas duplas e escapes JSON (seção 5).
 
 ## 3. Categorias de tokens
 
@@ -41,7 +43,7 @@ Um **token** é uma parte reconhecida do código, como um nome, número ou opera
 
 ### 3.1 Diretivas de região
 
-O Scanner reconhece três diretivas, cada uma com um token próprio. A palavra depois do `#` pertence ao conjunto `D = {tunel, toca, vaparatunel}`.
+O Scanner reconhece três diretivas, cada uma com um token próprio. A palavra depois do `#` pertence ao conjunto `DIR = {tunel, toca, vaparatunel}`.
 
 | Forma | Token | Lexema do token |
 | --- | --- | --- |
@@ -49,7 +51,7 @@ O Scanner reconhece três diretivas, cada uma com um token próprio. A palavra d
 | `#toca` | `REGION_END` | vazio |
 | `#vaparatunel <nome>` | `GOTO_REGION` | o nome |
 
-Linha e coluna do token apontam para o `#`. `#` seguido de palavra fora de `D`, de espaço ou de símbolo gera erro no `#`, e a leitura continua logo depois. `#tunel` ou `#vaparatunel` sem nome também geram erro. A formalização (ERs, AFDs e simulações) está em [AUTOMATA.md](AUTOMATA.md#45-diretivas-de-região). Dois comportamentos do código dependem de decisão do grupo: D03 e D04.
+Linha e coluna do token apontam para o `#`. `#` seguido de palavra fora de `DIR`, de espaço ou de símbolo gera erro no `#`, e a leitura continua logo depois. `#tunel` ou `#vaparatunel` sem nome também geram erro. A formalização (ERs, AFDs e simulações) está em [AUTOMATA.md](AUTOMATA.md#45-diretivas-de-região). Dois comportamentos do código dependem de decisão do grupo: D03 e D04.
 
 ## 4. Palavras reservadas — conjunto K
 
@@ -97,10 +99,10 @@ Confirmadas no PDF, mas ainda **PROPOSTAS** para aprovação do grupo:
 7. **Maior casamento (maximal munch):** escolher o maior trecho aceito, guardando o último estado final. `>=` gera um único token.
 8. **Posição:** ignorar separadores na saída, mas registrar linha e coluna de tokens e erros.
 9. **Erros:** caracteres fora de `Σ`, como `@`, `!` isolado e diretivas desconhecidas ou sem nome geram erro. A leitura continua depois deles.
-10. **Strings:** começam e terminam em aspas duplas, na mesma linha. Quebra de linha antes do fechamento gera erro de string sem fechamento. Escape inválido, escape `\u` incompleto e caractere de controle (como tabulação) dentro da string geram erro; cada erro consome o lexema inteiro, até o fechamento ou o fim da linha.
+10. **Strings:** começam e terminam em aspas duplas, na mesma linha. Quebra de linha antes do fechamento gera erro de string sem fechamento. Escape inválido, escape `\u` incompleto e caractere literal abaixo de U+0020 (como tabulação) dentro da string geram erro. Cada erro consome o lexema inteiro, até o fechamento ou o fim da linha.
 11. **Comentários:** `//` inicia um comentário de linha, que vai até o fim da linha (o `\n` não faz parte dele). O comentário é descartado: não gera token nem erro. Dentro de string, `//` é texto comum. `/` sozinho continua sendo operador, e `a / / b` (com espaço) são dois operadores. `#` não inicia comentário, pois está reservado às diretivas de região. Não há comentário de bloco.
 
-As regras numéricas abaixo estão **PENDENTES** de confirmação:
+Os casos de números, delimitadores, operadores e comentários abaixo aguardam confirmação do grupo.
 
 | Entrada | Resultado proposto no PDF |
 | --- | --- |
@@ -126,7 +128,7 @@ Strings entre aspas duplas são reconhecidas; os escapes aceitos são `\\`, `\"`
 - Valores booleanos: `cheio` e `vazio`.
 - Listas usam `[...]`, podem conter expressões, aceitam acesso e atribuição por índice e podem ser percorridas com `vasculhar ... dentro ...`.
 - Parâmetros tipados usam o tipo antes do nome, por exemplo `cavar somar(queijo a, queijo b) { ... }`. O tipo de retorno opcional aparece depois de `cavar`: `cavar queijo somar(...) { ... }`.
-- Assinaturas tipadas validam quantidade e tipos dos argumentos; funções sem anotações continuam aceitas. Chamadas mantêm a forma `somar(a, b)`.
+- Uma anotação no retorno ou em algum parâmetro faz a função conferir a quantidade de argumentos. Cada parâmetro anotado exige o tipo indicado. Em `cavar queijo f(x) { voltar 1; }`, `queijo` se aplica ao retorno e `f("oi")` é válido. A chamada continua na forma `somar(a, b)`.
 - `procure math;` importa um módulo Python, acessado por expressões como `math.sqrt(4)`.
 - `seguir;` passa à próxima iteração de `roer` ou `vasculhar`. `escapar;` continua encerrando laços.
 - `cace expressão { presa valor { ... } fujir { ... } }` executa o primeiro caso correspondente. `fujir` é opcional e funciona como padrão; não há queda entre casos.

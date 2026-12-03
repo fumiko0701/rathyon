@@ -3,6 +3,7 @@
 % Pacotes necessários
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[brazilian]{babel}
 \usepackage{geometry}
 \usepackage{graphicx}
@@ -113,13 +114,13 @@ O componente responsável por essa atividade é chamado de analisador léxico ou
 
 Token é a classificação atribuída a uma unidade reconhecida durante a análise léxica. Já o lexema corresponde à sequência de caracteres presentes no código-fonte que representa determinado token.
 
-Por exemplo, considerando a instrução:
+Considere a declaração abaixo.
 
-\begin{lstlisting}
-roer queijo = 18;
+\begin{lstlisting}[basicstyle=\ttfamily,columns=fullflexible,keepspaces=true]
+queijo idade = 18;
 \end{lstlisting}
 
-Na proposta, a instrução acima seria dividida nos lexemas \texttt{roer}, \texttt{queijo}, \texttt{=}, \texttt{18} e \texttt{;}, cada um associado à sua categoria léxica.
+O Scanner separa \texttt{queijo} (palavra reservada), \texttt{idade} (identificador), \texttt{=} (atribuição), \texttt{18} (inteiro) e \texttt{;} (delimitador).
 
 
 \subsection{Expressões Regulares}
@@ -147,12 +148,12 @@ A proposta considera palavras reservadas, identificadores, números inteiros e d
 
 A linguagem também permite comentários de linha iniciados por \texttt{//}. O Scanner ignora todo o conteúdo após esse marcador até o final da linha, sem consumir a quebra de linha, que continua sendo processada normalmente como separador.
 
-A lista completa de palavras reservadas e o registro das decisões estão em \href{../markdown/SPECIFICATIONS.md}{SPECIFICATIONS.md}.
+A lista completa de palavras reservadas e o registro das decisões estão em \href{https://github.com/fumiko0701/rathyon/blob/docs/docs/markdown/SPECIFICATIONS.md}{SPECIFICATIONS.md}.
 
 
 \subsection{Modelagem Matemática e Expressões Regulares}
 
-Os padrões e as tabelas dos autômatos estão descritos em \href{../markdown/REGULAR_EXPRESSIONS.md}{expressões regulares} e \href{../markdown/AUTOMATA.md}{autômatos}.
+Os padrões e as tabelas dos autômatos estão descritos em \href{https://github.com/fumiko0701/rathyon/blob/docs/docs/markdown/REGULAR_EXPRESSIONS.md}{expressões regulares} e \href{https://github.com/fumiko0701/rathyon/blob/docs/docs/markdown/AUTOMATA.md}{autômatos}.
 
 Um identificador segue o padrão \texttt{(L|\_)(L|D|\_)*}, em que L representa uma letra e D, um dígito.
 
@@ -190,7 +191,7 @@ A lógica de gerenciamento de regiões e da diretiva \texttt{\#vaparatunel} foi 
 
 Por fim, o gerenciamento de escopos de funções e eventos passou a utilizar um único mecanismo, padronizando o controle do contexto de execução.
 
-Essas modificações contribuíram para simplificar a estrutura interna dos módulos, reduzir a duplicação de código e tornar a implementação mais organizada e eficiente.
+O benchmark registra os tempos da versão testada para diferentes tamanhos de entrada. Uma comparação de desempenho entre versões exige repetir o teste nas mesmas condições.
 
 
 \subsection{Tratamento de Erros Léxicos}
@@ -198,31 +199,85 @@ Essas modificações contribuíram para simplificar a estrutura interna dos mód
 Quando encontra caracteres fora do alfabeto definido, o Scanner registra erros com linha e coluna e continua a leitura. Ao analisar um arquivo, o Parser interrompe a execução se houver erro léxico ou sintático.
 
 
+\clearpage
 \section{Diagramas dos Autômatos}
 
-As tabelas de transição e simulações dos modelos propostos estão em \href{../markdown/AUTOMATA.md}{AUTOMATA.md}.
+$q_0$ é o estado inicial. $L$ representa uma letra e $D$, um dígito. As tabelas completas, incluindo as de diretivas e comentários, estão em \href{https://github.com/fumiko0701/rathyon/blob/docs/docs/markdown/AUTOMATA.md}{AUTOMATA.md}.
 
 \subsection{AFD de Identificadores}
 
-O modelo e as simulações estão em \href{../markdown/AUTOMATA.md}{AUTOMATA.md}.
+\begin{center}
+\begin{tikzpicture}[->,>=Stealth,auto,node distance=16mm,initial text={}]
+  \node[state,initial] (q0) {$q_0$};
+  \node[state,accepting,right=of q0] (q1) {$q_1$};
+  \path (q0) edge node {$L,\ \_$} (q1)
+        (q1) edge[loop above] node {$L,\ D,\ \_$} (q1);
+\end{tikzpicture}
+\end{center}
+
+Em \texttt{rato1}, \texttt{r} leva de $q_0$ a $q_1$. As demais letras e o dígito mantêm o AFD em $q_1$, estado final. O Scanner consulta a lista de palavras reservadas e classifica \texttt{rato1} como identificador.
 
 \subsection{AFD de Números}
 
-O modelo e as simulações estão em \href{../markdown/AUTOMATA.md}{AUTOMATA.md}.
+\begin{center}
+\begin{tikzpicture}[->,>=Stealth,auto,node distance=14mm,initial text={}]
+  \node[state,initial] (q0) {$q_0$};
+  \node[state,accepting,right=of q0] (q1) {$q_1$};
+  \node[state,right=of q1] (q2) {$q_2$};
+  \node[state,accepting,right=of q2] (q3) {$q_3$};
+  \path (q0) edge node {$D$} (q1)
+        (q1) edge[loop above] node {$D$} (q1)
+             edge node {\texttt{.}} (q2)
+        (q2) edge node {$D$} (q3)
+        (q3) edge[loop above] node {$D$} (q3);
+\end{tikzpicture}
+\end{center}
+
+\texttt{3} termina em $q_1$ (inteiro). Em \texttt{3.14}, o ponto leva a $q_2$, \texttt{1} leva a $q_3$ e \texttt{4} mantém $q_3$ (decimal). Em \texttt{5.}, o último estado final é $q_1$. O Scanner emite \texttt{5} e aponta erro no ponto.
 
 \subsection{AFD de Operadores Relacionais e Atribuição}
 
-Os modelos e as simulações estão em \href{../markdown/AUTOMATA.md}{AUTOMATA.md}.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Primeiro sinal & Estado alcançado & Se vier \texttt{=} em seguida \\
+\midrule
+\texttt{=} & $q_1$ aceita atribuição & $q_2$ aceita \texttt{==} \\
+\texttt{!} & $q_3$ aguarda \texttt{=} & $q_4$ aceita \texttt{!=} \\
+\texttt{<} & $q_5$ aceita \texttt{<} & $q_6$ aceita \texttt{<=} \\
+\texttt{>} & $q_7$ aceita \texttt{>} & $q_8$ aceita \texttt{>=} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Em \texttt{>=}, o AFD passa de $q_0$ a $q_7$ e depois a $q_8$. O Scanner emite um único operador de comparação.
 
 \subsection{AFDs de Operadores Aritméticos e Delimitadores}
 
-Os modelos e as simulações estão em \href{../markdown/AUTOMATA.md}{AUTOMATA.md}.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+AFD & Símbolos que levam de $q_0$ ao estado final $q_f$ \\
+\midrule
+Aritméticos & \verb|+ - * /| \\
+Delimitadores & \verb|( ) { } [ ] ; , .| \\
+\bottomrule
+\end{tabular}
+\end{center}
 
+Em \texttt{a / b;}, \texttt{/} é um operador e \texttt{;} é um delimitador. \texttt{//} abre comentário. O ponto é delimitador antes de letra ou \texttt{\_}, como em \texttt{math.sqrt}.
 
+\clearpage
 \section{Testes e Resultados}
 
-O projeto contém testes automatizados para o Scanner e o Parser, além de testes de integração. Eles verificam o reconhecimento de tokens, a formação da árvore e a execução do programa.
+Com Python 3.10 ou superior, copie \texttt{tests/} e \texttt{t/} da \href{https://github.com/fumiko0701/rathyon/tree/utils}{branch utils} para a raiz da \texttt{main}, ao lado de \texttt{rathyon.py}. Nessa pasta, execute
 
+\begin{lstlisting}[basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true]
+python -m unittest discover -s tests
+python rathyon.py t/teste_comentarios.ra
+\end{lstlisting}
+
+O segundo comando imprime \texttt{10}, \texttt{5.0} e \texttt{Isso // faz parte do texto}, em linhas separadas. Na versão 0.2.3, os 39 testes automatizados passaram. Dos 22 programas da pasta \texttt{t/}, 15 terminaram normalmente e sete produziram os erros previstos no \href{https://github.com/fumiko0701/rathyon/blob/utils/t/README_TESTES.md}{guia de testes}.
 
 \section{Conclusão}
 
@@ -234,9 +289,9 @@ O trabalho apresenta as regras léxicas e os autômatos do Rathyon. No programa 
 \begin{itemize}
     \item Projeto Rathyon. Código-fonte: \texttt{src/lexer.py}, \texttt{src/parser.py}, \texttt{src/executor.py} e \texttt{src/automata.py}.
     \item Projeto Rathyon. Testes automatizados: diretório \texttt{tests/}.
-    \item Projeto Rathyon. Especificação léxica: \href{../markdown/SPECIFICATIONS.md}{SPECIFICATIONS.md}.
-    \item Projeto Rathyon. Autômatos e expressões regulares: \href{../markdown/AUTOMATA.md}{autômatos} e \href{../markdown/REGULAR_EXPRESSIONS.md}{expressões regulares}.
-    \item Projeto Rathyon. Gramática: \href{../markdown/grammar.md}{grammar.md}.
+    \item Projeto Rathyon. Especificação léxica: \href{https://github.com/fumiko0701/rathyon/blob/docs/docs/markdown/SPECIFICATIONS.md}{SPECIFICATIONS.md}.
+    \item Projeto Rathyon. Autômatos e expressões regulares: \href{https://github.com/fumiko0701/rathyon/blob/docs/docs/markdown/AUTOMATA.md}{autômatos} e \href{https://github.com/fumiko0701/rathyon/blob/docs/docs/markdown/REGULAR_EXPRESSIONS.md}{expressões regulares}.
+    \item Projeto Rathyon. Gramática: \href{https://github.com/fumiko0701/rathyon/blob/docs/docs/markdown/grammar.md}{grammar.md}.
 \end{itemize}
 
 
