@@ -48,7 +48,6 @@ class Executor:
 
     def rodar(self, ast):
         self.exec_node(ast)
-        # dispara eventos emitidos antes de ouvir? não — só sinalizar dentro de handler
         return self.globals
 
     def exec_node(self, n):

@@ -151,17 +151,12 @@ def main():
         print(f"Erro ao abrir: {e}")
         sys.exit(1)
 
-    #carrega e aplica a traducao dos termos reservados da rathyon
     try:
         mapa = carregar_traducao()
     except Exception as e:
         print(f"Erro ao carregar config/palavras_reservadas.json: {e}")
         sys.exit(1)
 
-    #codigo_original = codigo
-    #codigo = traduzir(codigo, mapa)
-
-    #roda .ra como se fosse py puro.
     try:
         ast = parse_ast(codigo)
     except Exception as e:

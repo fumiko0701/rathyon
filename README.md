@@ -74,7 +74,7 @@ Para executar os exemplos e testes de `utils`, use-os junto com o código da bra
 - **Comparação:** `==  !=  <  >  <=  >=`
 - **Atribuição:** `=`
 - **Strings:** use aspas duplas; escapes como `\n`, `\t`, `\\` e `\"` são aceitos.
-- **Comentários:** a linguagem permite comentários de linha iniciados por `//`. Todo o conteúdo após esse marcador é ignorado pelo Scanner até o final da linha, inclusive um `;` que venha depois dele. A quebra de linha continua sendo processada normalmente. O símbolo `#` não inicia comentário, pois está reservado às diretivas de região.
+- **Comentários em arquivos `.ra`:** `//` descarta o restante da linha, inclusive um `;` depois dele. Entre aspas, `//` faz parte do texto.
 
 ### Regiões
 
@@ -91,12 +91,12 @@ As regiões `entrada` e `saida` são executadas no início e no fim do programa.
 
 - Declarações, atribuições e chamadas terminam com `;`; blocos usam `{}`.
 - Atribuir um valor cria a variável, mesmo sem declaração prévia.
-- `queijo` converte o valor inicial para inteiro; atribuições posteriores não verificam o tipo.
+- Na declaração, `queijo` converte o valor para inteiro e `migalha` para decimal. Nas reatribuições, o tipo da variável não é verificado.
 - `barriga`, `chiado` e `ninho` declaram booleanos, textos e listas. Listas usam `[]`, aceitam acesso por índice e podem ser percorridas com `vasculhar`.
-- Parâmetros de funções podem receber tipo: `cavar somar(queijo a, queijo b) { voltar a + b; }`. Funções sem anotação continuam aceitas.
+- Parâmetros de funções podem receber tipo: `cavar somar(queijo a, queijo b) { voltar a + b; }`. O tipo antes do nome da função indica o retorno. Só os parâmetros anotados têm o tipo verificado.
 - `procure math;` importa um módulo Python; seus membros podem ser chamados com ponto, como `math.sqrt(4)`.
 - `cace valor { presa 1 { ... } fujir { ... } }` executa o primeiro caso correspondente; `fujir` é opcional e funciona como padrão.
-- Não há entrada de dados (`input`) nesta versão.
+- Para ler do teclado em um arquivo `.ra`, importe `builtins` com `procure builtins;` e use `nome = builtins.input();`.
 
 ---
 
@@ -110,22 +110,25 @@ As regiões `entrada` e `saida` são executadas no início e no fim do programa.
 ### Opção 1 — Instalador gráfico (recomendado)
 
 1. Abra a [versão mais recente](https://github.com/fumiko0701/rathyon/releases/latest) e baixe `rathyon_setup.exe` em **Assets**.
-2. Execute o arquivo e siga o assistente. Ele configura o PATH e associa arquivos `.ra` ao Rathyon.
-3. Crie `meu_programa.ra` com estas instruções:
+2. Execute o instalador com acesso à internet. Marque **Adicionar ao PATH do Windows** para usar o comando `rathyon` de qualquer pasta. A associação de arquivos `.ra` é opcional.
+3. No Bloco de Notas, salve o exemplo como `meu_programa.ra`, escolhendo **Todos os arquivos**.
 
-```rathyon
-queijo idade = 18;
-guinchar(idade);
-```
+   ```rathyon
+   queijo idade = 18;
+   guinchar(idade);
+   ```
 
-Salve como **Todos os arquivos**.
-4. Abra a pasta do arquivo no Explorador de Arquivos, digite `powershell` na barra de endereço e pressione Enter. Execute:
+4. Abra a pasta do arquivo no Explorador, digite `powershell` na barra de endereço e pressione Enter. Execute `rathyon .\meu_programa.ra`. A saída esperada é `18`.
+
+Se o terminal ainda não encontrar `rathyon`, use o caminho da instalação. Para a pasta padrão, execute
 
 ```powershell
-rathyon meu_programa.ra
+& "$env:LOCALAPPDATA\Programs\Rathyon\rathyon.exe" .\meu_programa.ra
 ```
 
-O terminal deve mostrar `18`.
+Se baixou apenas `rathyon_v0.2.3.exe`, coloque-o junto de `meu_programa.ra` e execute `.\rathyon_v0.2.3.exe .\meu_programa.ra`.
+
+Com a mesma versão do motor já instalada, o assistente encerra antes da seleção de componentes. Para acrescentar o PATH manualmente, use a pasta que contém `rathyon.exe`. A instalação separada da extensão está no [README de `utils`](https://github.com/fumiko0701/rathyon/blob/utils/README.md).
 
 ### Opção 2 — Executar a partir do código-fonte
 
@@ -171,7 +174,7 @@ python rathyon.py meu_programa.ra   # executa pelo código-fonte
 rathyon meu_programa.ra             # executa o .exe se dist estiver no PATH
 ```
 
-Sem arquivo, `rathyon` abre o console interativo, que traduz algumas palavras para Python. Arquivos `.ra` usam o Scanner, o Parser e o Executor do Rathyon.
+Sem arquivo, `rathyon` abre o console interativo, que traduz algumas palavras para Python. Nele, `input()` lê do teclado e `guinchar(7 // 2)` imprime `3`. Nos arquivos `.ra`, o Scanner trata `//` como comentário.
 
 As opções `--help`, `--version` e `--info` não estão disponíveis nesta versão.
 
@@ -213,7 +216,7 @@ arquivo .ra → Scanner (tokens) → Parser (AST) → Executor
 2. **Parser** (`src/parser.py`): analisa os tokens e gera a árvore do programa.
 3. **Executor** (`src/executor.py`): percorre a árvore e executa as instruções.
 
-Erros são reportados como `Erro de sintaxe` ou `Erro ao executar`, com linha e coluna quando disponíveis.
+Falhas léxicas e sintáticas começam com `Erro de sintaxe/lexico em` e indicam a posição no arquivo. Falhas durante a execução começam com `Erro ao executar`.
 
 ---
 

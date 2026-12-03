@@ -115,7 +115,7 @@ _CLASSE_ASCII = _construir_tabela_classe()
 def classe_simbolo(c: str) -> Optional[str]:
     """Retorna a coluna da tabela de transição para c, ou None se c ∉ Σ.
 
-    Exemplos de fora dos AFDs: '@', '#', '~', 'á' e '"'. Aspas são tratadas
+    Exemplos de símbolos fora da tabela incluem '@', '~', 'á' e '"'. Aspas são tratadas
     pelo reconhecedor de strings antes desta função.
     """
     return _CLASSE_ASCII.get(c)
