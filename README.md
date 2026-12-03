@@ -13,9 +13,11 @@
 <br/>
 
 - **Extensão:** `.ra`
-- **Versão da linguagem:** 0.2.0
+- **Versão usada neste benchmark:** 0.2.0
 - **Implementação:** Python (Scanner, Parser e Executor em módulos separados)
 - **Plataforma do instalador:** Windows
+
+Os testes desta branch usam essa versão. Para instalar a versão atual, consulte a [main](https://github.com/fumiko0701/rathyon/tree/main). O [relatório e a especificação](https://github.com/fumiko0701/rathyon/tree/docs/docs) ficam na branch `docs`.
 
 ---
 
@@ -45,6 +47,9 @@
 | `roer`      | `while`     | Laço de repetição       |
 | `escapar`   | `break`     | Sai do laço             |
 | `guinchar`  | `print`     | Imprime na saída        |
+| `ouvir`     | `on`        | Declara uma rotina de evento |
+| `sinalizar` | `emit`      | Dispara um evento       |
+| `voltar`    | `return`    | Retorna da função       |
 | `cheio`     | `true`      | Booleano verdadeiro     |
 | `vazio`     | `false`     | Booleano falso          |
 | `vasculhar` | `for`       | Laço sobre sequência    |
@@ -74,7 +79,7 @@ As regiões organizam blocos do programa e permitem saltar para uma região pelo
 
 As regiões `entrada` e `saida` são executadas no início e no fim do programa. `passagem` identifica uma região comum e recebe destaque no VS Code.
 
-> O instalador publicado na versão 0.2.0 ainda usa os nomes antigos das regiões. Os nomes desta seção estão no código-fonte atual.
+> O instalador publicado na versão 0.2.0 ainda usa os nomes antigos das regiões. Os nomes desta seção estão no código-fonte desta branch.
 ---
 ### Regras e limitações
 
@@ -211,7 +216,7 @@ Erros são reportados como `Erro de sintaxe` ou `Erro ao executar`, com linha e 
 | Jhonas Xavier dos Santos Silva    | 01694333  |
 | Alessandra Júlia Santos Mendonça  | 01710330  |
 | Guilherme de Oliveira Lopes Silva | 01699872  |
-| Alfred Vicente Silva da Rocha     | 01695802  |
+| Alfred Manoel Vincente Silva da Rocha | 01695802  |
 | Alan Sergio Rodrigues De Carvalho | 01697157  |
 
 ---

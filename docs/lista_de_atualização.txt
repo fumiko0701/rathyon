@@ -3,7 +3,7 @@ Lista pra atualizar
 
 1. todas as documentação que fala que a linguagem  não aceita comentario está errada, pois agora ele aceita
 
-2. atualizar o automata.md " Palavras reservadas " lá diz que são 17, porém, com as atualizações, a quantidade aumentou
+2. Concluído. A tabela de palavras reservadas em AUTOMATA.md lista 24 palavras.
 
 3. Relatório em Markdown, LaTeX e PDF -> falta falar a forma a qual é utilizada para reproduzir as verificações
 

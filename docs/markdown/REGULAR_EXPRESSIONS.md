@@ -209,7 +209,7 @@ Os resultados abaixo seguem as regras da especificação original.
 | `vasculhar` | KEYWORD |
 | `dentro1` | IDENTIFIER (a palavra inteira não pertence a K) |
 
-Espaço, tabulação e quebra de linha são ignorados e funcionam como separadores. Não há comentários na especificação atual.
+Espaço, tabulação e quebra de linha são ignorados e funcionam como separadores. O Scanner descarta comentários iniciados por `//` até o fim da linha. Dentro de uma string, `//` faz parte do texto.
 
 ## 8. Critérios de conclusão da T02
 
