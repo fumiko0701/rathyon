@@ -37,6 +37,16 @@ Para executar os exemplos e testes de `utils`, use-os junto com o código da bra
   </a>
 </p>
 
+<div align="center">
+  <a href="https://deepwiki.com/fumiko0701/rathyon">
+    <img src="https://img.shields.io/badge/DeepWiki-Documentação%20Oficial-2F6FEB?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Documentação Oficial Rathyon"/>
+  </a>
+  <p>
+    Consulte a documentação interativa da Rathyon,
+    com explicações sobre sua arquitetura, funcionamento e estrutura.
+  </p>
+</div>
+
 ## Referência da linguagem
 
 ### Palavras-chave
